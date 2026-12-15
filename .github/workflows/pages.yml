@@ -1,6 +1,8 @@
-# Builds the site with build.py and publishes it to GitHub Pages
-# every time something changes on the main branch.
-name: Publish BSL Field Apps
+# On every change to the main branch:
+#   1. check  - builds all the apps and runs the automatic tests (tests/run_tests.py)
+#   2. publish - only if every check passed, puts the new version on the website
+# If a check fails, the website keeps the last good version.
+name: Check and publish BSL Field Apps
 on:
   push:
     branches: [main]
@@ -13,7 +15,14 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm install --no-save prettier@3 && node tools/check_refs.mjs
+      - run: python3 -m pip install --break-system-packages playwright && python3 tests/run_tests.py
   publish:
+    needs: check
     runs-on: ubuntu-latest
     environment:
       name: github-pages
