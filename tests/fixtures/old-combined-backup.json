@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "settings": {
+  "operator": "RM"
+ },
+ "ui": {
+  "v": "home"
+ },
+ "sites": [
+  {
+   "id": "sA",
+   "name": "Gas Site",
+   "ref": "J1",
+   "holes": [
+    {
+     "id": "hBH01",
+     "name": "BH01"
+    },
+    {
+     "id": "hBH02",
+     "name": "BH02"
+    }
+   ],
+   "updated": 1
+  },
+  {
+   "id": "sB",
+   "name": "Dips Site",
+   "ref": "J2",
+   "holes": [
+    {
+     "id": "hWS01",
+     "name": "WS01"
+    }
+   ],
+   "updated": 1
+  },
+  {
+   "id": "sC",
+   "name": "Empty Site",
+   "ref": "J3",
+   "holes": [
+    {
+     "id": "hCP01",
+     "name": "CP01"
+    }
+   ],
+   "updated": 1
+  }
+ ],
+ "visits": [
+  {
+   "id": "v1",
+   "siteId": "sA",
+   "type": "gas",
+   "date": "2026-12-01",
+   "operator": "RM",
+   "holes": {},
+   "created": 1,
+   "updated": 1
+  },
+  {
+   "id": "v2",
+   "siteId": "sB",
+   "type": "dips",
+   "date": "2026-12-02",
+   "operator": "RM",
+   "holes": {
+    "hWS01": {
+     "saved": 1,
+     "gw": "1.2",
+     "base": "3"
+    }
+   },
+   "created": 2,
+   "updated": 2
+  },
+  {
+   "id": "v3",
+   "siteId": "sB",
+   "type": "dips",
+   "date": "2026-12-03",
+   "operator": "RM",
+   "holes": {},
+   "created": 3,
+   "updated": 3
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soakaway tests (BRE 365) – guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header><div class="in"><small><a href="index.html">← Guides</a></small><h1>Soakaway tests (BRE 365), simply</h1></div></header>
+<main>
+<ol class="toc">
+  <li><a href="#what">What the test is for</a></li>
+  <li><a href="#how">How it's done</a></li>
+  <li><a href="#7525">The 75% / 25% idea</a></li>
+  <li><a href="#calc">The calculation, step by step</a></li>
+  <li><a href="#example">Worked example</a></li>
+  <li><a href="#invalid">When a test isn't valid</a></li>
+</ol>
+
+<h2 id="what">1. What the test is for</h2>
+<p>A soakaway gets rid of rainwater by letting it soak into the ground. Before one is designed, you need to
+know how fast the ground can take water away: the <b>soil infiltration rate</b>, written <b>f</b>, in
+metres per second (m/s). BRE Digest 365 sets out the standard way to measure it in a trial pit.</p>
+
+<h2 id="how">2. How it's done</h2>
+<ol>
+  <li>Dig a trial pit where the soakaway would go, with straight sides, and measure its length, width and depth.</li>
+  <li>Fill it <b>quickly</b> with water (a bowser or tanker), like a storm would.</li>
+  <li>Record the <b>depth to water</b> against <b>time</b> as the water drains away.</li>
+  <li>Let it drain, then <b>fill it again, three times in all</b>, on the same or consecutive days.
+      The ground gets wetter each time, so later tests are usually slower.</li>
+  <li>The design uses the <b>slowest</b> (lowest) of the three rates.</li>
+</ol>
+
+<h2 id="7525">3. The 75% / 25% idea</h2>
+<p>The <b>effective depth</b> is the depth of water in the pit when it's full: from the water level at the
+start down to the base. The test only uses the middle part of the drain-down, from <b>75% full</b> to
+<b>25% full</b>. That leaves out the first splash and the slow dribble at the end, which aren't typical.</p>
+<figure>
+<svg viewBox="0 0 520 300" role="img" aria-label="Trial pit with 75% and 25% levels">
+  <rect x="0" y="0" width="520" height="300" fill="none"/>
+  <line x1="40" y1="40" x2="480" y2="40" stroke="#7a6a4f" stroke-width="3"/>
+  <text x="44" y="32" font-size="14" fill="#888">ground level</text>
+  <rect x="140" y="40" width="200" height="220" fill="none" stroke="#888" stroke-width="3"/>
+  <rect x="142" y="80" width="196" height="178" fill="#7aa7d8" opacity=".35"/>
+  <line x1="140" y1="80" x2="360" y2="80" stroke="#1d63b0" stroke-width="2"/>
+  <text x="366" y="85" font-size="14" fill="#1d63b0">start (full) = 100%</text>
+  <line x1="140" y1="124.5" x2="360" y2="124.5" stroke="#7a4fb0" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="366" y="129" font-size="14" fill="#7a4fb0">75% full</text>
+  <line x1="140" y1="169" x2="360" y2="169" stroke="#999" stroke-width="1" stroke-dasharray="3 4"/>
+  <text x="366" y="173" font-size="14" fill="#888">50% full</text>
+  <line x1="140" y1="213.5" x2="360" y2="213.5" stroke="#7a4fb0" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="366" y="218" font-size="14" fill="#7a4fb0">25% full</text>
+  <text x="366" y="262" font-size="14" fill="#888">base</text>
+  <line x1="110" y1="80" x2="110" y2="258" stroke="#555" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="20" y="172" font-size="14" fill="#555">effective</text><text x="20" y="188" font-size="14" fill="#555">depth</text>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+</svg>
+<figcaption>Only the fall from the 75% line to the 25% line is timed.</figcaption>
+</figure>
+
+<h2 id="calc">4. The calculation, step by step</h2>
+<p>All depths below are measured down from ground level.</p>
+<ol>
+  <li><b>Effective depth</b> = depth of base − depth to water at the start.</li>
+  <li><b>75% level</b> = depth of base − 0.75 × effective depth.<br>
+      <b>25% level</b> = depth of base − 0.25 × effective depth.</li>
+  <li>From the readings, find the time the water passed the 75% level and the 25% level
+      (between two readings, it's worked out in proportion). The difference is <b>t<sub>p75-25</sub></b>, in seconds.</li>
+  <li><b>V<sub>p75-25</sub></b>, the volume of water that drained between those levels =
+      length × width × (0.5 × effective depth). For a pit filled with gravel, multiply by the gravel's
+      free space (porosity) as well.</li>
+  <li><b>a<sub>p50</sub></b>, the area the water soaks out through, measured to the half-full level =
+      base area + the area of the four sides up to 50% of the effective depth =
+      (L × W) + 2 × (L + W) × (0.5 × effective depth).</li>
+  <li><b>f = V<sub>p75-25</sub> ÷ (a<sub>p50</sub> × t<sub>p75-25</sub>)</b>, in m/s.</li>
+</ol>
+<div class="tip"><b>Making sense of the answer</b>
+Results are tiny numbers, so they're written like <code>2.5 × 10⁻⁵ m/s</code> (Excel: <code>2.5E-05</code>).
+Typical values range from about 10⁻³ m/s (sands and gravels: drains fast) to 10⁻⁶ m/s
+(more clayey ground: very slow).</div>
+
+<h2 id="example">5. Worked example</h2>
+<p>Pit 2.0 m long × 0.6 m wide, base at 2.00 m. Filled to 0.40 m below ground.</p>
+<table>
+  <tr><th>Step</th><th>Working</th><th>Result</th></tr>
+  <tr><td>Effective depth</td><td>2.00 − 0.40</td><td>1.60 m</td></tr>
+  <tr><td>75% level</td><td>2.00 − 0.75 × 1.60</td><td>0.80 m below ground</td></tr>
+  <tr><td>25% level</td><td>2.00 − 0.25 × 1.60</td><td>1.60 m below ground</td></tr>
+  <tr><td>Times from the readings</td><td>passed 0.80 m at 6 min, 1.60 m at 46 min</td><td>t = 40 min = 2400 s</td></tr>
+  <tr><td>V<sub>p75-25</sub></td><td>2.0 × 0.6 × 0.80</td><td>0.96 m³</td></tr>
+  <tr><td>a<sub>p50</sub></td><td>(2.0 × 0.6) + 2 × (2.0 + 0.6) × 0.80</td><td>5.36 m²</td></tr>
+  <tr><td>f</td><td>0.96 ÷ (5.36 × 2400)</td><td><b>7.5 × 10⁻⁵ m/s</b></td></tr>
+</table>
+
+<h2 id="invalid">6. When a test isn't valid</h2>
+<p>This is common, so don't worry when it happens. Just record it clearly. Typical reasons:</p>
+<ul>
+  <li><b>The water never got down to the 25% level</b> in the time available. Then t<sub>p75-25</sub> can't be measured,
+      so <b>f can't be calculated</b> by the standard method. Report it as "did not drain to 25%", with how far it did fall
+      and over how long. Ask your senior before estimating anything from it.</li>
+  <li><b>Fewer than three fills</b> (e.g. not enough water, or it drained too slowly to repeat).</li>
+  <li><b>The pit collapsed</b> or its sides weren't straight, so the volume and area are wrong.</li>
+  <li><b>It drained too fast to read</b>, or the pit couldn't be filled enough to give a sensible effective depth.</li>
+</ul>
+<p>An invalid or very slow test is still useful information: it can show that a soakaway isn't suitable there.</p>
+
+<div class="warn"><b>Check the spec</b>
+Some clients and councils have their own requirements (pit size, number of tests, what to report). Follow those,
+and check with your senior if anything's unclear.</div>
+</main>
+</body>
+</html>

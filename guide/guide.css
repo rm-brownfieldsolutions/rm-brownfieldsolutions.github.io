@@ -1,0 +1,35 @@
+/* Styles for the guide pages (plain, readable on a phone, prints cleanly). */
+:root { color-scheme: light dark; --bg: #fff; --ink: #16191c; --mut: #5b636b; --line: #d5d9dd; --panel: #f3f4f5;
+  --brand: #2f5d6b; --gas: #c8501e; --gw: #1d63b0; --photo: #2e8b57; --soak: #7a4fb0; --tip: #e8f3ff; --warn: #fff3dd; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111315; --ink: #eef0f2; --mut: #a3abb3; --line: #2c3237; --panel: #1a1d20; --tip: #0f2233; --warn: #2d2410; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { background: var(--brand); color: #fff; padding: 16px 18px; }
+header a { color: #fff; }
+header .in, main { max-width: 760px; margin: 0 auto; }
+header small { opacity: .85; font-size: 14px; }
+header h1 { margin: 2px 0 0; font-size: 24px; }
+main { padding: 8px 18px 40px; }
+h2 { margin-top: 30px; font-size: 21px; border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+h3 { margin-top: 22px; font-size: 18px; }
+a { color: var(--gw); }
+ol li, ul li { margin-bottom: 6px; }
+.tip, .warn { border-radius: 10px; padding: 10px 14px; margin: 14px 0; }
+.tip { background: var(--tip); } .warn { background: var(--warn); }
+.tip b:first-child, .warn b:first-child { display: block; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: var(--panel); }
+code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin-top: 12px; }
+.cards a { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-decoration: none; color: var(--ink); }
+.cards a b { display: block; font-size: 18px; }
+.cards a span { color: var(--mut); font-size: 15px; }
+.cards a.gas { border-left: 6px solid var(--gas); } .cards a.gw { border-left: 6px solid var(--gw); }
+.cards a.soak { border-left: 6px solid var(--soak); } .cards a.photo { border-left: 6px solid var(--photo); }
+.cards a.gen { border-left: 6px solid var(--brand); }
+figure { margin: 16px 0; } figure svg { width: 100%; height: auto; max-width: 560px; }
+figcaption { color: var(--mut); font-size: 14px; }
+.toc { background: var(--panel); border-radius: 10px; padding: 10px 14px 10px 32px; }
+footer { color: var(--mut); font-size: 14px; max-width: 760px; margin: 0 auto; padding: 0 18px 30px; }
+@media print { header { background: none; color: #000; } header a { display: none; } }

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gas Monitoring – guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header><div class="in"><small><a href="index.html">← Guides</a></small><h1>Gas Monitoring</h1></div></header>
+<main>
+<ol class="toc">
+  <li><a href="#before">Before you go</a></li>
+  <li><a href="#onsite">On site, hole by hole</a></li>
+  <li><a href="#export">The CMR 21 Excel file</a></li>
+  <li><a href="#problems">When things go wrong</a></li>
+  <li><a href="#background">Background: what you're measuring and why</a></li>
+</ol>
+
+<h2 id="before">1. Before you go</h2>
+<ol>
+  <li><b>+ New site</b>: site name and job number.</li>
+  <li><b>Add the holes</b>: tap the prefix (WS, CP, BH, RC, YGM or your own), the starting number (01, 001, 101, 201 …)
+      and how many. They're listed alphabetically everywhere.</li>
+  <li>Optional, on the site page: response zone top and base, installed depth, coordinates and level (mAOD).
+      These carry through to the record sheets, so they only need typing once.</li>
+</ol>
+<div class="tip"><b>Check the kit before you leave the office</b>
+Gas analyser charged and calibrated, PID charged, dip meter working, spare batteries, keys for the covers.</div>
+
+<h2 id="onsite">2. On site, hole by hole</h2>
+<p>Press <b>Start gas round</b> on the site, check the engineer initials and analyser, then pick a hole.
+Each hole has the same steps, and the bar at the top shows which are done.</p>
+
+<h3>Conditions</h3>
+<p>Atmospheric pressure (mb) and whether it's rising, steady or falling, plus ground, wind, cloud and
+rain. <b>Why:</b> gas is most likely to come out of the ground when pressure is <b>falling</b>, so the
+readings only mean something alongside the conditions. Use <b>Copy from last hole</b> to copy them.</p>
+
+<h3>Flow run</h3>
+<ol>
+  <li>Connect the analyser to the gas tap, press <b>Start flow run</b>.</li>
+  <li>Type the flow (l/hr) every 30 seconds when the app asks. The clock keeps time for you.</li>
+  <li>Type the <b>relative pressure in Pa</b> (the peak the analyser shows). The record sheet works out mb itself.</li>
+  <li>The run finishes by itself as soon as flow reads <b>0</b>.</li>
+</ol>
+
+<h3>PID</h3>
+<p>Type the PID reading (ppm). The stopwatch shows how long you've been sampling.</p>
+
+<h3>Gas run</h3>
+<ol>
+  <li>The first entry at 0:00 is the <b>ambient</b> (outside air) reading.</li>
+  <li>Then CH₄, CO₂, O₂, CO, H₂S … every 30 seconds.</li>
+  <li>After <b>5 identical readings in a row</b> the app offers to finish (the readings are "steady").
+      Otherwise it stops at 10 minutes.</li>
+</ol>
+<p>Missed a reading? The app marks it and carries on. You can edit any reading afterwards.</p>
+
+<h3>Dips</h3>
+<p>Depth to water and depth to base (m below top of casing), or tap <b>Hole is dry</b>.</p>
+
+<h3>Finish</h3>
+<p>Cover and gas-tap condition, any notes, then the <b>before you leave</b> checks:
+gas tap closed, bung/cap back on, cover closed and secured. The app won't let you move on without them
+unless you choose to.</p>
+<p>If a hole can't be monitored (no access, flooded, lid seized …) use <b>Can't monitor</b> and pick the reason.</p>
+
+<h2 id="export">3. The CMR 21 Excel file</h2>
+<p>Export / backup → <b>⬇ Excel</b> gives
+<code>CMR 21 Gas Monitoring Record Sheet DD Mon YYYY.xlsx</code>, ready to file or send:</p>
+<ul>
+  <li><b>Summary</b> sheet first: one row per hole. Its cells are <b>formulas</b> that read from each hole's
+      sheet (looked up by the hole name), so if you correct a record sheet the summary follows.</li>
+  <li><b>One record sheet per hole</b>, laid out like the paper CMR 21, with readings at 30-second rows,
+      peak and steady values, conditions and notes. Ambient readings sit in the 0:00 row.</li>
+  <li>Relative pressure: you typed Pa; the mb cell is a formula (<code>Pa ÷ 100</code>) so you can see where it came from.</li>
+  <li>On the summary, a reading of 0 is shown as <b>0.1</b>, following company convention for below-detection results.</li>
+  <li>Print set-up is done: record sheets on A4 portrait, the summary landscape.</li>
+</ul>
+
+<h2 id="problems">4. When things go wrong</h2>
+<table>
+  <tr><th>Problem</th><th>Do this</th></tr>
+  <tr><td>Typed a wrong reading</td><td>Open <b>Log</b> / <b>All readings</b> and tap the reading to correct it.</td></tr>
+  <tr><td>Finished a run by mistake</td><td><b>Undo finish</b>: the run goes back to paused.</td></tr>
+  <tr><td>Phone rang / app closed mid-run</td><td>Open the app again: the run is still there and the clock carries on.</td></tr>
+  <tr><td>Hole not on the list</td><td><b>+ Borehole not on the list</b> on the hole list; it joins the site.</td></tr>
+  <tr><td>Red NOT SAVING banner</td><td>See <a href="saving-and-backups.html">saving &amp; backups</a>.</td></tr>
+</table>
+
+<h2 id="background">5. Background: what you're measuring and why</h2>
+<p>Ground gas monitoring checks whether gases from the ground (from made ground, landfill, peat, old mine
+workings …) could build up in buildings. The main ones:</p>
+<table>
+  <tr><th>Reading</th><th>Why it matters</th></tr>
+  <tr><td>CH₄ methane (% v/v)</td><td>Flammable. It can explode between 5% and 15% in air; 5% is its
+      <b>lower explosive limit (LEL)</b>, so 1% CH₄ = 20% LEL.</td></tr>
+  <tr><td>CO₂ carbon dioxide (% v/v)</td><td>Harmful to breathe at high levels and heavier than air, so it collects in low spaces.</td></tr>
+  <tr><td>O₂ oxygen (% v/v)</td><td>Normal air is about 20.9%. Low oxygen in a well means other gases are displacing it.</td></tr>
+  <tr><td>CO, H₂S (ppm)</td><td>Toxic at low levels; measured in parts per million.</td></tr>
+  <tr><td>Flow (l/hr)</td><td>How much gas is coming out of the well. Gas needs flow to move into a building.</td></tr>
+  <tr><td>Relative pressure (Pa)</td><td>Pressure in the well compared with outside: positive pushes gas out.</td></tr>
+  <tr><td>PID (ppm)</td><td>Volatile organic compounds (e.g. from fuels or solvents) in the well.</td></tr>
+</table>
+
+<h3>Gas screening value (GSV) and Characteristic Situation (CS)</h3>
+<p>Concentration alone doesn't say how much gas could reach a building, so it's combined with flow:</p>
+<p><b>GSV (l/hr) = gas concentration (%) × flow (l/hr) ÷ 100</b>, worked out for CH₄ and for CO₂.</p>
+<p>The GSV gives a Characteristic Situation (CIRIA C665 / BS 8485), which drives the gas protection a
+building needs:</p>
+<table>
+  <tr><th>CS</th><th>GSV (l/hr)</th><th>Risk</th></tr>
+  <tr><td>CS1</td><td>below 0.07</td><td>Very low</td></tr>
+  <tr><td>CS2</td><td>0.07 to 0.7</td><td>Low</td></tr>
+  <tr><td>CS3</td><td>0.7 to 3.5</td><td>Moderate</td></tr>
+  <tr><td>CS4</td><td>3.5 to 15</td><td>Moderate to high</td></tr>
+  <tr><td>CS5</td><td>15 to 70</td><td>High</td></tr>
+  <tr><td>CS6</td><td>above 70</td><td>Very high</td></tr>
+</table>
+<div class="warn"><b>The app's CS is a screening check only</b>
+It's calculated per hole, per round, so you can spot something unusual on site. The site's Characteristic
+Situation is decided by the engineer from the whole monitoring record, worst-case conditions and the
+guidance. For example, CS1 by GSV can be raised to CS2 where CH₄ is above 1% or CO₂ above 5%, and
+the app flags that case.</div>
+</main>
+</body>
+</html>

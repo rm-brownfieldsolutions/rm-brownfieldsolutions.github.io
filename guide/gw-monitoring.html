@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GW Monitoring – guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header><div class="in"><small><a href="index.html">← Guides</a></small><h1>GW Monitoring</h1></div></header>
+<main>
+<ol class="toc">
+  <li><a href="#before">Before you go</a></li>
+  <li><a href="#onsite">On site</a></li>
+  <li><a href="#export">The monitoring-sheet CSV</a></li>
+  <li><a href="#background">Background: dips, mAOD and response zones</a></li>
+</ol>
+
+<h2 id="before">1. Before you go</h2>
+<ol>
+  <li><b>+ New site</b>: site name and job number (the job number goes in the file name).</li>
+  <li>Add the holes: prefix (WS, CP, BH …), starting number, how many.</li>
+  <li>On the site page, type each hole's <b>response zone top and base</b>. They're set once here and used in every round.</li>
+</ol>
+
+<h2 id="onsite">2. On site</h2>
+<ol>
+  <li><b>Start dips round</b>: check the date and your initials (they're always capitals).</li>
+  <li>The grid shows every hole. Tap one to open its sheet.</li>
+  <li>Type <b>depth to water</b>, then <b>depth to base</b> (m below top of casing). Tap <b>Dry</b> if there's no water.</li>
+  <li>Saved: the hole turns <b>green</b>, with a reminder to put the cap back and close the cover.</li>
+</ol>
+<p>Also on the sheet, all optional:</p>
+<ul>
+  <li><b>+ Coords</b>: easting, northing and <b>height of well (mAOD)</b>. Kept with the hole for future rounds.</li>
+  <li><b>+ Note</b>: anything worth recording ("cap missing, replaced").</li>
+  <li><b>Logged by other</b>: a colleague dipped it on their device. It turns green without numbers.</li>
+  <li><b>Mark not done</b>: undo if you tapped the wrong hole.</li>
+</ul>
+
+<h2 id="export">3. The monitoring-sheet CSV</h2>
+<p>Export / backup → the round's button gives
+<code>&lt;Job no&gt; Groundwater Monitoring Record dd.mm.yyyy.csv</code>. It has no header row, so it can
+be pasted straight under the existing rows of the job's monitoring sheet:</p>
+<table>
+  <tr><th>Column</th><th>What</th></tr>
+  <tr><td>A</td><td>Date (first row only)</td></tr>
+  <tr><td>B</td><td>Time the hole was dipped</td></tr>
+  <tr><td>C</td><td>Hole</td></tr>
+  <tr><td>D</td><td>Height of well (mAOD)</td></tr>
+  <tr><td>E, F</td><td>Response zone top, base (m bgl)</td></tr>
+  <tr><td>G</td><td>Depth to water (m), or Dry</td></tr>
+  <tr><td>H</td><td>Depth to water (mAOD) = D − G</td></tr>
+  <tr><td>I</td><td>Depth to base (m)</td></tr>
+  <tr><td>J</td><td>Notes</td></tr>
+</table>
+
+<h2 id="background">4. Background: dips, mAOD and response zones</h2>
+<h3>Depth to water and depth to base</h3>
+<p>Measured with a dip meter from the <b>top of the well casing</b> down to the water, and down to the bottom
+of the well. Depth to base matters because wells silt up over time: if the base gets shallower, the well
+may need cleaning, and very shallow water readings near the base may not be meaningful.</p>
+
+<h3>mAOD (metres Above Ordnance Datum)</h3>
+<p>A depth only tells you about one well. To compare wells across a site (and see which way groundwater
+flows), each reading is turned into a <b>level</b> above a fixed national reference, Ordnance Datum
+(roughly mean sea level):</p>
+<p><b>Water level (mAOD) = height of the well top (mAOD) − depth to water (m)</b></p>
+<p>e.g. well top at 52.30 mAOD, water 2.35 m down → water level 49.95 mAOD.</p>
+
+<h3>Response zone</h3>
+<p>The slotted section of the well, where water (and gas) can get in, given as depths below ground,
+e.g. 1.0–4.0 m bgl. A water level above the top of the response zone, or a dry well, can both mean
+something for the interpretation, so the response zone travels with every reading.</p>
+
+<h3>Dry</h3>
+<p>No water at all down to the base. Record the depth to base anyway: it shows the well was dipped all the way.</p>
+</main>
+</body>
+</html>
