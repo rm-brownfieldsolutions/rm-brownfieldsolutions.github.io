@@ -3,6 +3,15 @@
 All four apps share one source and one version number. Each version starts with a one-line **In short** (the
 patch notes: shown in the apps after an update and at the top of the website's What's new page), then the detail. What the numbers mean and where the apps are heading: [ROADMAP.md](ROADMAP.md).
 
+## 1.8.5 – 16 Dec 2026
+In short: The homepage's soakaway and photo buttons open the company's existing apps (Depthlogger, Evidence Collector).
+
+- Homepage: **Soakaway tests** opens Depthlogger and **Site photos** opens Evidence Collector, the apps the company
+  already uses. They open in a new tab and keep their own saved data.
+- BSL's own Soakaway Testing and Site Photos stay built and tested on every update (at `soak/` and `photo/`) but
+  aren't linked from the homepage or guides for now. Their guide pages are kept; the BRE 365 explainer stays in the
+  guides as background.
+
 ## 1.8.4 – 16 Dec 2026
 In short: Ambient readings are now the first and last rows of the CMR 21 Summary table.
 
@@ -11,6 +20,9 @@ In short: Ambient readings are now the first and last rows of the CMR 21 Summary
   columns (CH₄, CH₄ LEL, CO₂, O₂) plus CO, H₂S and PID, with Peak left blank; the notes say "single reading
   (TP01)" (and anything outside the normal ambient range). Replaces the separate block from 1.8.3.
 - The ambient reading now has a PID box.
+- GitHub: the publish step is allowed to read the website package it has just made (`actions: read` in
+  `pages.yml`). Without it, publishing failed with "No artifacts named github-pages". First version checked and
+  published on GitHub with all 19 checks passing.
 
 ## 1.8.3 – 16 Dec 2026
 In short: Gas follows TP01 (reading times, start and finish ambient); soak back to metres with top and bottom pit sizes.

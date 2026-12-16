@@ -44,7 +44,7 @@ Get everything ready for real people to use the apps. Fixes and finishing touche
 - [x] Report a problem and Leave a review in every app (1.8)
 - [x] Patch notes, and guides for changing the code (1.8)
 - [x] This roadmap on GitHub and the website (1.8.1)
-- [ ] First green tick on GitHub: the automatic checks passing there, not only here
+- [x] First green tick on GitHub: the automatic checks passing there, not only here (1.8.4)
 - [ ] Feedback emails go to a set address
 - [x] Soak readings follow the company schedule (TP04), with a reminder when one is due (1.8.2)
 - [~] Soak app and Excel follow TP04: datum bar, top and bottom sizes, water used, timed notes (1.8.2, 1.8.3);
@@ -75,6 +75,16 @@ jobs, and the automatic tests keep covering every change.
 - [ ] Everything in 1.9 covered
 - [ ] Guides and demo video up to date
 - [ ] Director's go-ahead
+
+## Soakaway tests and site photos
+
+The company uses its existing apps for these: Depthlogger and Evidence Collector, linked from the homepage
+(1.8.5). BSL's own Soakaway Testing and Site Photos stay built and tested, unlinked, in case that changes.
+
+- [ ] Import from Depthlogger and Evidence Collector, so saved work can move across in one go if the company ever
+  switches (needs an example export from each)
+- [ ] Towards 3.0: ask whether those apps can move into the company GitHub organisation alongside these, with an
+  export and import step so nobody's saved work is left behind at the old web address
 
 ## After 2.0 (ideas, not promises)
 

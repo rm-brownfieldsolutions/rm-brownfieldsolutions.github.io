@@ -22,6 +22,7 @@ h2{font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em
 .top{display:flex;gap:14px;align-items:center}
 .top img{width:56px;height:56px;border-radius:12px;flex:none}
 .ph{width:56px;height:56px;border-radius:12px;flex:none;border:2px dashed var(--line);display:grid;place-items:center;color:var(--mut);font-size:26px}
+.ph.ext{border:none;color:#fff;font-weight:700}.card.soak .ph.ext{background:#7a4fb0}.card.photo .ph.ext{background:#2e8b57}
 .card h3{margin:0;font-size:20px}
 .ver{font-size:13px;color:var(--ok);background:var(--okbg);border-radius:99px;padding:2px 9px;display:inline-block;margin-top:3px}
 .card p{margin:0;color:var(--mut)}
@@ -57,17 +58,19 @@ footer{padding:4px 18px 30px;color:var(--mut);font-size:14px}
     <div class="tags"><span>Works offline</span><span>Phone · tablet · PC</span></div>
     <a class="go" href="gw/">Open GW Monitoring</a>
   </div>
+  <!-- Soakaway tests and site photos use the company's existing apps, hosted separately. Our own Soakaway Testing
+       and Site Photos are still built and tested (soak/, photo/) but not linked here for now. -->
   <div class="card soak">
-    <div class="top"><img src="soak/icons/icon-192.png" alt=""><div><h3>Soakaway Testing</h3><span class="ver">v@@SOAKVER@@ · new</span></div></div>
-    <p>Soakaway tests: timer, depth-to-water readings and the BRE 365 infiltration rate worked out for you. Excel export with formulas.</p>
-    <div class="tags"><span>Works offline</span><span>Phone · tablet · PC</span></div>
-    <a class="go" href="soak/">Open Soakaway Testing</a>
+    <div class="top"><div class="ph ext">S</div><div><h3>Soakaway tests</h3><span class="ver">Depthlogger</span></div></div>
+    <p>The company's soakaway test app: readings and the infiltration rate, with an Excel export.</p>
+    <div class="tags"><span>Opens Depthlogger</span></div>
+    <a class="go" href="https://dnagdan.github.io/Depthlogger/index_pwa_v3.html" target="_blank" rel="noopener">Open Depthlogger</a>
   </div>
   <div class="card photo">
-    <div class="top"><img src="photo/icons/icon-192.png" alt=""><div><h3>Site Photos</h3><span class="ver">v@@PHOTOVER@@ · new</span></div></div>
-    <p>Photos saved the moment they're taken, described in two taps (what, which hole), exported to PowerPoint 4 to a slide.</p>
-    <div class="tags"><span>Works offline</span><span>Phone · tablet</span></div>
-    <a class="go" href="photo/">Open Site Photos</a>
+    <div class="top"><div class="ph ext">P</div><div><h3>Site photos</h3><span class="ver">Evidence Collector</span></div></div>
+    <p>The company's site photo app: photos with descriptions, exported as a photo report.</p>
+    <div class="tags"><span>Opens Evidence Collector</span></div>
+    <a class="go" href="https://dnagdan.github.io/EvidenceCollector/" target="_blank" rel="noopener">Open Evidence Collector</a>
   </div>
   <div class="card soon">
     <div class="top"><div class="ph">+</div><div><h3>Next app</h3></div></div>
