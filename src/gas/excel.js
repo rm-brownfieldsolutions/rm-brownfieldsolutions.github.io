@@ -219,7 +219,9 @@ function buildCmr(v) {
   const SC = {},
     need = holes.length,
     extra = [];
-  for (let n = 19; n < 3 + need; n++) extra.push([n, 18]);
+  // rows: 3 = start ambient, 4 … 3 + holes = one per hole, then the finish ambient (template rows go to 18)
+  const finRow = 4 + need;
+  for (let n = 19; n <= finRow; n++) extra.push([n, 18]);
   const map = {
     A: ['B3'],
     B: ['B4'],
@@ -244,7 +246,7 @@ function buildCmr(v) {
     V: ['J19'],
   };
   rec.forEach((h, i) => {
-    const row = 3 + i;
+    const row = 4 + i;
     SC['C' + row] = { s: h.name };
     for (const col in map) {
       const ref = map[col][0],
@@ -265,7 +267,10 @@ function buildCmr(v) {
     const w = `IFERROR(IF(INDIRECT("'"&$C${row}&"'!A46")="","",INDIRECT("'"&$C${row}&"'!A46")),"")`;
     SC['W' + row] = { f: w, s: h.nt.user, st: 87 };
   });
-  const lastRow = Math.max(18, 2 + need);
+  // the site ambient readings (TP01): first row of the table and last row after the holes
+  Object.assign(SC, ambientRow(v, 'start', 3), ambientRow(v, 'end', finRow));
+  SC['W3'].st = SC['W' + finRow].st = 87;
+  const lastRow = Math.max(18, finRow);
   let sum = fillSheet(XT.summary, SC, extra)
     .replace(/<dimension ref="[^"]*"\/>/, `<dimension ref="A1:W${lastRow}"/>`)
     .replace('@@PAPER@@', S.settings.sumPaper === 'A4' ? '9' : '8')
@@ -277,9 +282,9 @@ function buildCmr(v) {
     const n = Math.max(1, Math.ceil((h.nt.user || '').length / 38));
     if (n > 1)
       sum = sum.replace(
-        new RegExp(`<row r="${3 + i}"([^>]*?)>`),
+        new RegExp(`<row r="${4 + i}"([^>]*?)>`),
         (m0, at) =>
-          `<row r="${3 + i}"${at.replace(/ ht="[^"]*"| customHeight="1"/g, '')} ht="${(15.75 * n).toFixed(2)}" customHeight="1">`,
+          `<row r="${4 + i}"${at.replace(/ ht="[^"]*"| customHeight="1"/g, '')} ht="${(15.75 * n).toFixed(2)}" customHeight="1">`,
       );
   });
   defs.push(

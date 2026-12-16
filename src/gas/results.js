@@ -209,6 +209,7 @@ function holeNotes(v, b, r) {
   if (r && !r.notMon) {
     if (r.cond.cover) auto.push('Cover/headworks: ' + r.cond.cover);
     if (r.cond.tap) auto.push('Gas tap/bung: ' + r.cond.tap);
+    if (r.cond.water) auto.push('Water drawn up the tubing');
     if (r.frun && r.frun.autoEnd === 'flow 0 at start') auto.push('No flow at start');
     const sm = r.run ? summary(v, r) : null;
     if (sm && sm.missed) auto.push(sm.missed + ' gas reading' + (sm.missed > 1 ? 's' : '') + ' missed');

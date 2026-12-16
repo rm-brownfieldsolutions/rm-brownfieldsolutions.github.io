@@ -31,9 +31,10 @@ function beep() {
   } catch (e) {}
 }
 let wl = null;
-async function wake() {
+// keep the screen on while something is being timed (a gas run, or a soak test when called with true)
+async function wake(force) {
   try {
-    if (liveRun() && navigator.wakeLock && !wl) {
+    if ((force || liveRun()) && navigator.wakeLock && !wl) {
       wl = await navigator.wakeLock.request('screen');
       wl.addEventListener('release', () => (wl = null));
     }

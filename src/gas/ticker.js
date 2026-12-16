@@ -34,7 +34,7 @@ function tick(force) {
     if (pl) pl.textContent = mmss(inf.t);
     const b = document.querySelector('[data-tick=bar]');
     if (b && run.state === 'running' && inf.nextIn !== null)
-      b.style.width = Math.min(100, 100 * (1 - inf.nextIn / run.interval)) + '%';
+      b.style.width = Math.min(100, 100 * (1 - inf.nextIn / inf.gap)) + '%';
   } else {
     const b = document.querySelector('[data-tick=bn]');
     if (b) b.textContent = mmss(inf.t);

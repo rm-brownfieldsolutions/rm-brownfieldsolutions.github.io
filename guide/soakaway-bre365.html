@@ -22,16 +22,48 @@
 know how fast the ground can take water away: the <b>soil infiltration rate</b>, written <b>f</b>, in
 metres per second (m/s). BRE Digest 365 sets out the standard way to measure it in a trial pit.</p>
 
-<h2 id="how">2. How it's done</h2>
+<h2 id="how">2. How it's done (BSL TP04)</h2>
+<p>BSL's method is <b>TP04, Technical Protocol for Soakaway Tests</b>, which follows BRE 365. In short:</p>
 <ol>
-  <li>Dig a trial pit where the soakaway would go, with straight sides, and measure its length, width and depth.</li>
-  <li>Fill it <b>quickly</b> with water (a bowser or tanker), like a storm would.</li>
-  <li>Record the <b>depth to water</b> against <b>time</b> as the water drains away.</li>
-  <li>Let it drain, then <b>fill it again, three times in all</b>, on the same or consecutive days.
-      The ground gets wetter each time, so later tests are usually slower.</li>
-  <li>The design uses the <b>slowest</b> (lowest) of the three rates.</li>
+  <li><b>Dig the pit</b> to the depth of the proposed soakaway (usually 1.5–2.5 m), 0.3–1.0 m wide and 1–3 m
+      long. Smaller pits need less water. Trim the sides straight and near vertical, square the base and clear out
+      loose material.</li>
+  <li>If the sides won't stand (or the pit must be left overnight), fill it with <b>single-size stone</b> and stand a
+      pipe on the base in the middle to dip inside. Note the stone used: its porosity goes into the calculation.</li>
+  <li><b>Put a datum bar</b> across the middle and measure: length and width <b>at the top and at the base</b>, and
+      the depth from the datum bar to the base (<i>depth dry</i>). Take every depth from the same spot on the bar.
+      Measure again before any re-test.</li>
+  <li><b>Fill it quickly</b> from an IBC or bowser (a pump if possible), without washing the sides in.</li>
+  <li><b>Start the clock</b> as the pit reaches its full depth and take the first reading straight away.
+      Then read the <b>depth to water</b> on the schedule below.</li>
+  <li>Run each test for <b>at least 2 hours</b>, or until the water has passed <b>25% full</b>.</li>
+  <li><b>Three tests</b> in all where time allows. The ground gets wetter each time, so later tests are usually
+      slower; the design uses the <b>slowest</b>.</li>
 </ol>
-
+<p><b>Reading schedule (TP04):</b> every 30 seconds to 5 minutes, every minute to 10 minutes, every 5 minutes to 30
+minutes, every 15 minutes to 1 hour, then every 30 minutes (to 3 hours). Extra readings never hurt. Refill the IBC or bowser after the 30-minute mark, when readings are further apart.</p>
+<p><b>Watch the sides.</b> If a wall collapses, note the time: it changes the water level.</p>
+<p><b>On site</b>, TP04 asks for a quick check: thickness of water = depth dry − first depth to water;
+75% level = depth dry − 0.75 × thickness; 25% level = depth dry − 0.25 × thickness. If the water passes the 25% level
+within the test, it's BRE compliant. The app does this for you as you go.</p>
+<p><b>In the app:</b></p>
+<ul>
+  <li>Everything is in <b>m</b>: depths below the datum bar, and the pit's length and width at the <b>top</b> and at
+      the <b>bottom</b>. The sides are taken as straight slopes between the two, so the volume and the soakage area
+      follow the real shape of the pit (section 4). Leave the bottom blank only if the sides are vertical.</li>
+  <li>Open pit is the normal case. <i>Pit filled with stone…</i> is there for the rare pit whose sides won't stand;
+      it asks for the stone's porosity.</li>
+  <li>Under the clock: the <b>next reading</b> on the TP04 schedule, a beep and buzz when it's due (turn
+      <i>Reminders</i> off for quiet sites), and any scheduled readings missed.</li>
+  <li>The time of each reading is taken the moment you tap <i>Save reading</i>. A depth below the pit base isn't
+      saved; one <i>higher</i> than the last asks first (usually a typo, sometimes rain or inflow, worth a note).
+      <i>Undo last reading</i> fixes a slip; <i>Edit</i> in the table fixes any older one.</li>
+  <li>One tap adds a note with the time: <i>Wall collapse</i>, <i>IBC / bowser refilled</i>, <i>Rain</i>, or your
+      own words. Record the <i>water used</i> for each test in its notes.</li>
+  <li>The bar shows how much has drained. Finishing before 2 hours, without passing 25% full, asks first.</li>
+  <li>The screen stays on while a test runs. The Excel lists every reading with the TP04 time it was taken for, and
+      the pit's size at each level.</li>
+</ul>
 <h2 id="7525">3. The 75% / 25% idea</h2>
 <p>The <b>effective depth</b> is the depth of water in the pit when it's full: from the water level at the
 start down to the base. The test only uses the middle part of the drain-down, from <b>75% full</b> to
@@ -60,18 +92,24 @@ start down to the base. The test only uses the middle part of the drain-down, fr
 </figure>
 
 <h2 id="calc">4. The calculation, step by step</h2>
-<p>All depths below are measured down from ground level.</p>
+<p>All depths are in m, measured down from the datum bar across the top of the pit.</p>
 <ol>
   <li><b>Effective depth</b> = depth of base − depth to water at the start.</li>
   <li><b>75% level</b> = depth of base − 0.75 × effective depth.<br>
       <b>25% level</b> = depth of base − 0.25 × effective depth.</li>
   <li>From the readings, find the time the water passed the 75% level and the 25% level
       (between two readings, it's worked out in proportion). The difference is <b>t<sub>p75-25</sub></b>, in seconds.</li>
+  <li><b>Pit size at each level.</b> Pits are rarely perfect boxes, so the length and width are measured at the top
+      and at the bottom, and the sides taken as straight slopes between them. At depth z:<br>
+      size = top size + (bottom size − top size) × z ÷ depth to base.<br>
+      For vertical sides (top = bottom) this is just the one size everywhere.</li>
   <li><b>V<sub>p75-25</sub></b>, the volume of water that drained between those levels =
-      length × width × (0.5 × effective depth). For a pit filled with gravel, multiply by the gravel's
-      free space (porosity) as well.</li>
+      height between the levels ÷ 6 × (area at 75% + 4 × area at 50% + area at 25%), where area = length × width
+      at that level. (This "prismoidal" rule is exact for straight sloping sides; for vertical sides it's simply
+      length × width × 0.5 × effective depth.) For a stone-filled pit, multiply by the stone's porosity.</li>
   <li><b>a<sub>p50</sub></b>, the area the water soaks out through, measured to the half-full level =
-      base area + the area of the four sides up to 50% of the effective depth =
+      bottom area + the four sides up to 50% of the effective depth. Each side is its average length
+      (at the bottom and at the 50% level) × its height. For vertical sides this is BRE 365's
       (L × W) + 2 × (L + W) × (0.5 × effective depth).</li>
   <li><b>f = V<sub>p75-25</sub> ÷ (a<sub>p50</sub> × t<sub>p75-25</sub>)</b>, in m/s.</li>
 </ol>
@@ -81,7 +119,7 @@ Typical values range from about 10⁻³ m/s (sands and gravels: drains fast) to 
 (more clayey ground: very slow).</div>
 
 <h2 id="example">5. Worked example</h2>
-<p>Pit 2.0 m long × 0.6 m wide, base at 2.00 m. Filled to 0.40 m below ground.</p>
+<p>Pit 2.0 m long × 0.6 m wide with vertical sides, base at 2.00 m below the datum. Filled to 0.40 m.</p>
 <table>
   <tr><th>Step</th><th>Working</th><th>Result</th></tr>
   <tr><td>Effective depth</td><td>2.00 − 0.40</td><td>1.60 m</td></tr>

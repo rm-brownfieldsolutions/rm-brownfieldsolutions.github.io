@@ -66,12 +66,59 @@ A.newphotos = async el => {
   go({ v: 'visit', visit: v.id });
 };
 
+// ---- position (optional): the phone's GPS, recorded with each photo as it's taken
+let geoWatch = null,
+  lastFix = null,
+  geoErr = '';
+function geoStart() {
+  if (geoWatch !== null || !navigator.geolocation || S.settings.gps === false) return;
+  geoWatch = navigator.geolocation.watchPosition(
+    p => {
+      lastFix = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, at: now() };
+      geoErr = '';
+      const el = document.getElementById('geo');
+      if (el) el.textContent = geoLabel();
+    },
+    e => {
+      geoErr = e.code === 1 ? 'blocked' : 'no fix';
+      const el = document.getElementById('geo');
+      if (el) el.textContent = geoLabel();
+    },
+    { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 },
+  );
+}
+function geoStop() {
+  if (geoWatch !== null) navigator.geolocation.clearWatch(geoWatch);
+  geoWatch = null;
+}
+const fixNow = () => (lastFix && now() - lastFix.at < 60000 ? Object.assign({}, lastFix) : null);
+const geoLabel = () =>
+  S.settings.gps === false
+    ? '📍 Location off'
+    : geoErr === 'blocked'
+      ? '📍 Location blocked (phone settings)'
+      : fixNow()
+        ? `📍 Location ±${Math.round(lastFix.acc)} m`
+        : '📍 Finding location…';
+A.geotoggle = () => {
+  S.settings.gps = S.settings.gps === false;
+  save('meta');
+  if (S.settings.gps === false) geoStop();
+  else geoStart();
+  render();
+};
+document.addEventListener('visibilitychange', () =>
+  document.hidden ? geoStop() : S.ui.v === 'visit' && geoStart(),
+);
+
 function vPhotos(v) {
+  geoStart();
   const s = site(v.siteId),
     ps = v.photos || (v.photos = []);
   const unsaved = ps.filter(p => !p.saved).length;
   let h = `<div class="row"><h1 class="sp">Photos${v.title ? ` <small class="mut">${esc(v.title)}</small>` : ''}</h1></div>
   <p class="mut">${esc(s ? s.name : '')}${s && s.ref ? ' · ' + esc(s.ref) : ''} · ${esc(dstr(v.date))}${v.operator ? ' · ' + esc(v.operator) : ''}</p>
+  <div class="row" style="margin:8px 0"><button class="chip" id="geo" data-a="geotoggle">${geoLabel()}</button></div>
   <div class="row" style="margin:12px 0">
     <label class="btn pri huge sp">📷 Take photo<input type="file" accept="image/*" capture="environment" data-photo="cam" hidden></label>
     <label class="btn">Add from gallery<input type="file" accept="image/*" multiple data-photo="gal" hidden></label>
@@ -80,16 +127,29 @@ function vPhotos(v) {
     h += `<div class="flag red">${unsaved} photo${unsaved > 1 ? 's' : ''} not saved: take ${unsaved > 1 ? 'them' : 'it'} again.</div>`;
   if (!ps.length)
     h += `<div class="empty"><h2>No photos yet</h2><p>Each photo is saved on the phone the moment it's taken. A ✓ shows it's safe.</p></div>`;
-  else
-    h += `<div class="phgrid">${ps
+  else {
+    // same order and numbering as the photoboard: general first, then hole by hole
+    const order = boardOrder(v, true),
+      num = p => order.indexOf(p) + 1,
+      groups = [];
+    for (const p of order) {
+      const g = groups[groups.length - 1];
+      if (g && (g[0].hole || '') === (p.hole || '')) g.push(p);
+      else groups.push([p]);
+    }
+    h += groups
       .map(
-        (
-          p,
-          i,
-        ) => `<button class="ph ${p.saved ? '' : 'bad'}" data-a="phedit" data-id="${p.id}"><span class="pimg"><img data-ph="${p.id}" alt="Photo ${i + 1}"></span>
-      <span class="pcap"><b>${i + 1}.</b> ${esc(photoLine(v, p)) || '<i>tap to describe</i>'}<br><small>${esc(dstr(v.date))} ${hhmm(p.at)}${p.saved ? ' · ✓ saved' : ' · NOT SAVED'}</small></span></button>`,
+        g =>
+          `<h2 style="margin:16px 0 6px">${esc(holeName(v, g[0].hole) || 'General')}</h2><div class="phgrid">${g
+            .map(
+              p =>
+                `<button class="ph ${p.saved ? '' : 'bad'}" data-a="phedit" data-id="${p.id}"><span class="pimg"><img data-ph="${p.id}" alt="Photo ${num(p)}"></span>
+      <span class="pcap"><b>${num(p)}.</b> ${esc([p.tag, p.note].filter(has).join(' – ')) || '<i>tap to describe</i>'}<br><small>${esc(dstr(v.date))} ${hhmm(p.at)}${p.saved ? ' · ✓ saved' : ' · NOT SAVED'}</small></span></button>`,
+            )
+            .join('')}</div>`,
       )
-      .join('')}</div>`;
+      .join('');
+  }
   h += `<div class="card"><h2>Title for the slides</h2><input id="ph-title" data-pt="title" value="${esc(v.title || '')}" placeholder="e.g. Ground investigation – trial pits"><div class="row" style="margin-top:10px"><button class="btn" data-a="nav" data-v="export">Export PowerPoint</button>${ps.length ? '<button class="btn sm warn" data-a="phdelset">Delete set…</button>' : ''}</div></div>`;
   setTimeout(paintThumbs, 0);
   return h;
@@ -108,7 +168,15 @@ document.addEventListener('change', async e => {
   el.value = '';
   let last = null;
   for (const file of files) {
-    const p = { id: uid(), at: now(), tag: '', hole: '', note: '', saved: false };
+    const p = {
+      id: uid(),
+      at: now(),
+      tag: '',
+      hole: '',
+      note: '',
+      saved: false,
+      pos: el.dataset.photo === 'cam' ? fixNow() : null,
+    };
     const prev = v.photos[v.photos.length - 1];
     if (prev) {
       p.tag = prev.tag; // most photos follow on from the one before
@@ -150,8 +218,8 @@ async function describePhoto(v, p, fresh) {
       .join('');
   const holes = [['', 'None / general'], ...holesOf(s).map(b => [b.id, b.name])];
   const r = await ask(
-    `Photo ${i + 1}`,
-    `<div class="phbig"><img data-ph="${p.id}" alt=""></div>
+    `Photo ${boardOrder(v, true).indexOf(p) + 1}`,
+    `<div class="phbig"><img data-ph="${p.id}" alt=""></div>${p.pos ? `<p class="hint">${esc(posText(p.pos))}</p>` : ''}
     ${Object.entries(PHOTO_TAGS)
       .map(
         ([g, list]) =>
@@ -188,10 +256,11 @@ async function describePhoto(v, p, fresh) {
   if (!r) return;
   if (r.v === 'del') {
     if (!fresh) {
-      const ok = await ask('Delete photo ' + (i + 1) + '?', '<p>It will be removed from this phone.</p>', [
-        { l: 'Keep it' },
-        { l: 'Delete', v: 1, c: 'warn' },
-      ]);
+      const ok = await ask(
+        'Delete photo ' + (boardOrder(v, true).indexOf(p) + 1) + '?',
+        '<p>It will be removed from this phone.</p>',
+        [{ l: 'Keep it' }, { l: 'Delete', v: 1, c: 'warn' }],
+      );
       if (!ok) return;
     }
     v.photos.splice(i, 1);
@@ -225,7 +294,7 @@ document.addEventListener('input', e => {
 function photoHomeRow(v, s) {
   const n = (v.photos || []).length,
     bad = (v.photos || []).filter(p => !p.saved).length;
-  return `<button class="li" data-a="openvisit" data-id="${v.id}"><span class="nm">${esc(dstr(v.date))}</span><span class="meta"><b>${esc(s.name)}</b>${v.title ? `<span class="tag">${esc(v.title)}</span>` : ''}${v.operator ? `<span class="mut sm-t">${esc(v.operator)}</span>` : ''}<span class="tag ${n ? 'ok' : ''}">${n} photo${n === 1 ? '' : 's'}</span>${bad ? `<span class="tag amb">${bad} not saved</span>` : ''}</span><span>›</span></button>`;
+  return `<button class="li" data-a="openvisit" data-id="${v.id}"><span class="nm">${esc(dstr(v.date))}</span><span class="meta"><b>${esc(s.name)}</b>${v.title ? `<span class="tag">${esc(v.title)}</span>` : ''}${v.operator ? `<span class="mut sm-t">${esc(v.operator)}</span>` : ''}<span class="tag">${n} photo${n === 1 ? '' : 's'}</span>${expTag(v)}${bad ? `<span class="tag amb">${bad} not saved</span>` : ''}</span><span>›</span></button>`;
 }
 
 // free the space once the set has been exported and filed
@@ -235,7 +304,8 @@ A.phdelset = async () => {
   const n = v.photos.length;
   const r = await ask(
     'Delete this photo set?',
-    `<p>This deletes <b>${n} photo${n === 1 ? '' : 's'}</b> from this phone. Only do this once the <b>PowerPoint</b> and the <b>photos zip</b> are exported and filed.</p>`,
+    `<p>This deletes <b>${n} photo${n === 1 ? '' : 's'}</b> from this phone. Only do this once the <b>PowerPoint</b> and the <b>photos zip</b> are exported and filed.</p>
+    <p class="hint">PowerPoint: ${expWhen(v, 'pptx')}<br>Photos zip: ${expWhen(v, 'zip')}</p>`,
     [{ l: 'Keep it' }, { l: 'Export first', v: 'ex' }, { l: 'Delete set', v: 1, c: 'warn' }],
   );
   if (!r) return;

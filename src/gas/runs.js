@@ -16,7 +16,7 @@ function saveReading(c, k, entry) {
     inf = runInfo(run),
     due = slotDue(run, k);
   const at = inf.t;
-  const t = k === 0 ? 0 : run.pace === 'paced' ? Math.round(at) : k * run.interval;
+  const t = k === 0 ? 0 : run.pace === 'paced' ? Math.round(at) : slotAt(run, k);
   run.r[k] = Object.assign({ t, at, due: due ?? at, ts: now(), late: due !== null && at - due > 10 }, entry);
 }
 function rerunPanel() {
@@ -140,6 +140,8 @@ A.runstart = () => {
     pausedAt: 0,
     interval: Math.max(5, +S.settings.interval || 30),
     pace: S.settings.pace,
+    // gas runs follow TP01 (0:00, 0:30, 1:00, then every minute) unless Settings says otherwise
+    timing: c.key === 'frun' ? 'interval' : S.settings.gasTiming || 'tp01',
     gases: gases().map(g => g.k),
     r: {},
     draft: { vals: {}, lod: {} },

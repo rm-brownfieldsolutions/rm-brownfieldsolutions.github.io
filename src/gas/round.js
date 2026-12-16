@@ -9,6 +9,7 @@ function vVisit(v) {
   let h = `<div class="row"><h1 class="sp">${esc(s.name)}<br><span class="mut" style="font-size:.6em">${esc(dstr(v.date))}</span></h1><button class="btn sm" data-a="nav" data-v="export">Export</button></div><p class="mut" style="margin:2px 0 0">Gas round${v.operator ? ' · ' + esc(v.operator) : ''}${v.pid ? ' · PID' : ' · no PID'}</p>`;
   if (later.length)
     h += `<div class="flag amb">${later.length} borehole${later.length > 1 ? 's have' : ' has'} details to add later: ${later.map(x => esc(x.b.name)).join(', ')}</div>`;
+  h += ambientCard(v);
   h +=
     `<div class="list" style="margin-top:14px">` +
     sts
@@ -203,7 +204,12 @@ function vHole(v, bhId) {
     const lv = r.leave || {},
       lvDone = LEAVE.every(([k]) => lv[k]);
     body = `<div class="split fin"><div class="lhs"><div class="leave ${lvDone ? 'ok' : ''}"><h3>${lvDone ? '✓ Safe to leave' : 'Before you leave'}</h3>${LEAVE.map(([k, l]) => `<button class="lchk ${lv[k] ? 'on' : ''}" data-a="leave" data-k="${k}" aria-pressed="${lv[k] ? 'true' : 'false'}"><span class="lbox">${lv[k] ? '✓' : ''}</span>${l}</button>`).join('')}</div><div class="cgrp stack"><h3>Cover / headworks</h3><div class="chips big">${['OK', 'Damaged', 'Missing lid', 'Bolts seized'].map(o => `<button class="chip ${r.cond.cover === o ? 'on' : ''}" data-a="cond" data-f="cover" data-v="${o}">${{ 'Missing lid': 'No lid', 'Bolts seized': 'Seized' }[o] || o}</button>`).join('')}</div></div>
-    <div class="cgrp stack"><h3>Gas tap / bung</h3><div class="chips big">${['OK', 'Leaking', 'Damaged', 'Replaced'].map(o => `<button class="chip ${r.cond.tap === o ? 'on' : ''}" data-a="cond" data-f="tap" data-v="${o}">${o}</button>`).join('')}</div></div>
+    <div class="cgrp stack"><h3>Gas tap / bung</h3><div class="chips big">${['OK', 'Leaking', 'Damaged', 'Replaced'].map(o => `<button class="chip ${r.cond.tap === o ? 'on' : ''}" data-a="cond" data-f="tap" data-v="${o}">${o}</button>`).join('')}</div>
+    <div class="chips" style="margin-top:8px"><button class="chip ${r.cond.water ? 'on' : ''}" data-a="cond" data-f="water" data-v="Yes">Water drawn up the tubing</button></div>${
+      r.cond.water
+        ? '<p class="hint">TP01: stop the pump and disconnect straight away. Change the filter if wet, clear or swap the tubing, and check the meter works (and tell a senior) before the next site.</p>'
+        : ''
+    }</div>
     <label class="f">Notes<textarea id="h-notes" data-s="rec" data-p="notes" placeholder="Anything unusual" rows="2" style="min-height:64px">${esc(r.notes || '')}</textarea></label></div>
     <div class="rhs">${m.length ? `<div class="flag amb"><b>Still to do:</b>&nbsp;${esc(m.join(', '))}</div>` : '<div class="flag okf"><b>Hole complete</b></div>'}<div class="row" style="margin:10px 0"><button class="cbtn ${hasCo(b) ? 'set' : ''}" data-a="coords">${hasCo(b) ? '✓ Coords' : '+ Coords'}</button>${hasCo(b) ? `<span class="mut sm-t">${esc(coTxt(b))}</span>` : ''}</div>${fl.map(x => `<div class="flag ${x.sev}">${esc(x.t)}</div>`).join('')}</div></div>`;
   }
@@ -252,7 +258,7 @@ function runStep(v, bhId, r, fs, kind) {
     const intro =
       kind === 'flow'
         ? `<p class="big">Enter the <b>flow (l/hr)</b> every ${S.settings.interval} s, starting at 0:00.<br>It finishes by itself as soon as flow reads <b>0</b>.</p>`
-        : `<p class="big">First entry is the <b>ambient</b> (outside air) reading at 0:00, then gases every ${S.settings.interval} s.<br>After <b>${STEADY_N} identical readings in a row</b> it offers to finish, or you can carry on to 10 minutes.</p>${r.frun && r.frun.state === 'done' ? '' : '<div class="flag amb">Flow run not done yet for this hole.</div>'}`;
+        : `<p class="big">First entry is the <b>ambient</b> (outside air) reading at 0:00, then gases ${S.settings.gasTiming === 'interval' || S.settings.pace === 'paced' ? `every ${S.settings.interval} s` : 'at 0:30 and 1:00, then every minute (TP01)'}.<br>After <b>${STEADY_N} identical readings in a row</b> it offers to finish, or you can carry on to 10 minutes.</p>${r.frun && r.frun.state === 'done' ? '' : '<div class="flag amb">Flow run not done yet for this hole.</div>'}`;
     return `<div class="startbox"><button class="btn pri huge" data-a="runstart" ${L ? 'disabled' : ''}>Start ${word}</button>${intro}
     ${other ? `<div class="flag amb">${other}</div>` : ''}
     <p class="hint">${S.settings.pace === 'paced' ? 'Paced clock' : 'Fixed clock'}${r.cancelled.length ? ` · ${r.cancelled.length} cancelled run(s) kept in backup` : ''}</p></div>`;
@@ -291,7 +297,7 @@ function runStep(v, bhId, r, fs, kind) {
     kk = k !== null ? k : inf.dueCount;
   const late = k !== null && slotDue(run, k) !== null ? inf.t - slotDue(run, k) : 0;
   const pf = prevFilled(run, kk);
-  const pct = paused || inf.nextIn === null ? 0 : Math.min(100, 100 * (1 - inf.nextIn / run.interval));
+  const pct = paused || inf.nextIn === null ? 0 : Math.min(100, 100 * (1 - inf.nextIn / inf.gap));
   const stTxt = paused
     ? 'Paused'
     : pend.length > 1

@@ -9,7 +9,7 @@ function vExportPhoto(v) {
           .slice(0, 40)
           .map(
             x =>
-              `<div class="row" style="margin-top:10px"><button class="btn pri wrap" data-a="phpptx" data-id="${x.id}">⬇ PowerPoint: ${esc(site(x.siteId).name)}, ${esc(dstr(x.date))} (${(x.photos || []).length})</button><button class="btn sm" data-a="phzip" data-id="${x.id}">Photos (.zip)</button></div>`,
+              `<div class="row" style="margin-top:10px"><button class="btn pri wrap" data-a="phpptx" data-id="${x.id}">⬇ PowerPoint: ${esc(site(x.siteId).name)}, ${esc(dstr(x.date))} (${(x.photos || []).length})</button><button class="btn sm" data-a="phzip" data-id="${x.id}">Photos (.zip)</button>${expTag(x)}</div>`,
           )
           .join('')
       : '<p>No photo sets yet.</p>'

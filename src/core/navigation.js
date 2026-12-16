@@ -101,12 +101,13 @@ function render() {
   } catch (e) {
     // something in the saved data couldn't be shown: never leave the person stuck
     console.error(e);
+    noteErr(e);
     if (S.ui.v !== 'export') S.ui = { v: S.ui.v === 'home' ? 'export' : 'home' };
     try {
       h = screenHtml();
     } catch (e2) {
       S.ui = { v: 'home' };
-      h = `<h1>Something went wrong</h1><p>Part of the saved data couldn't be shown. Nothing has been deleted.</p><p>Export a backup now and send it to whoever looks after the app.</p><div class="row"><button class="btn pri" data-a="ex" data-k="json">Backup file (.json)</button></div>`;
+      h = `<h1>Something went wrong</h1><p>Part of the saved data couldn't be shown. Nothing has been deleted.</p><p>Export a backup now and send it to whoever looks after the app.</p><div class="row"><button class="btn pri" data-a="ex" data-k="json">Backup file (.json)</button><button class="btn" data-a="fbprob">Report a problem</button></div>`;
     }
   }
   app.className = S.ui.v === 'hole' ? 'hm' : '';

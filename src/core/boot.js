@@ -13,6 +13,16 @@
     if (L) lastPending = runInfo(L.run).pending.length;
   }
   render();
+  // after an update, say so once (a first install just notes the version)
+  if (S.settings.seenVer !== APP_VERSION) {
+    if (S.settings.seenVer)
+      toast(
+        `Updated to v${APP_VERSION}${APP_SUMMARY ? ': ' + APP_SUMMARY : ''} (more in Settings → What's new)`,
+        9000,
+      );
+    S.settings.seenVer = APP_VERSION;
+    save('meta');
+  }
   if (IS_GAS) setInterval(() => tick(false), 500); // gas run clock
   wake();
   setTimeout(() => {

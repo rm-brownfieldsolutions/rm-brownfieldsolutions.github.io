@@ -2165,3 +2165,31 @@ body.tight .split {
   background: var(--panel);
   border-radius: 10px;
 }
+
+/* soak test: how far the water has dropped, with marks at the 75% and 25% full levels */
+.sbar {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--line);
+  margin-top: 4px;
+  overflow: hidden;
+}
+.sbar i {
+  display: block;
+  height: 100%;
+  background: #7a4fb0;
+}
+.sbar b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+/* soak test: a reading is due */
+.due {
+  color: #7a4fb0;
+}

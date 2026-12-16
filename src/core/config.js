@@ -28,6 +28,8 @@ const APPINFO = {
     holes: 'borehole',
     pfx: ['WS', 'CP', 'BH', 'RC', 'YGM'],
     help: 'gas-monitoring.html',
+    about:
+      'Gas monitoring rounds with the CMR 21 Excel record sheet. Groundwater-only rounds are in the GW Monitoring app.',
   },
   dips: {
     name: 'GW Monitoring',
@@ -39,6 +41,8 @@ const APPINFO = {
     holes: 'borehole',
     pfx: ['WS', 'CP', 'BH', 'RC', 'YGM'],
     help: 'gw-monitoring.html',
+    about:
+      'Groundwater dips rounds with the CSV for the monitoring sheet. Gas rounds are in the Gas Monitoring app.',
   },
   soak: {
     name: 'Soakaway Testing',
@@ -50,6 +54,8 @@ const APPINFO = {
     holes: 'pit',
     pfx: ['TP', 'SA', 'SK'], // trial pits first: most soakaway tests are in trial pits
     help: 'soakaway-bre365.html',
+    about:
+      'Soakaway tests to BRE Digest 365: readings, the infiltration rate worked out as you go, and an Excel file with every step as a formula.',
   },
   photo: {
     name: 'Site Photos',
@@ -61,6 +67,8 @@ const APPINFO = {
     holes: 'location',
     pfx: ['TP', 'HP', 'BH', 'WS', 'CP', 'SA'],
     help: 'site-photos.html',
+    about:
+      "Site photos saved as they're taken, described in two taps, and exported as the company photoboard (PowerPoint) or a zip of the photos.",
   },
 }[MODE];
 const APP_NAME = APPINFO.name;
@@ -85,6 +93,7 @@ const blank = () => ({
     gases: DEF_GASES,
     gasVer: GAS_VER,
     interval: 30,
+    gasTiming: 'tp01', // gas runs: 'tp01' (0:00, 0:30, 1:00, then every minute) or 'interval' (every `interval` s)
     target: 180,
     pace: 'fixed',
     beep: true,

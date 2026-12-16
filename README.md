@@ -1,6 +1,6 @@
 # BSL Field Apps
 
-Field apps for borehole monitoring, published as one website:
+Brownfield Solutions field apps (gas and groundwater monitoring, soakaway tests, site photos), published as one website:
 
 | Address | What it is |
 |---|---|
@@ -34,11 +34,12 @@ VERSION                      the version number, e.g. 1.1
 src/                         the apps' source, split into small labelled files
   page.html                  page skeleton
   styles.css                 how it looks
-  core/                      shared by both apps
+  core/                      shared by all four apps
     config.js                which app, defaults, and a key to the short names used in the code
     storage.js               saving on the phone, warnings, old-app data
     rounds.js                sites, holes and rounds (the data model)
     navigation.js home.js site.js settings.js export-page.js
+    feedback.js              Report a problem / Leave a review
     exports.js events.js helpers.js device.js cloud.js boot.js
   gas/                       Gas Monitoring only
     run-maths.js             run timing, steady/zero checks, peaks
@@ -59,12 +60,14 @@ src/                         the apps' source, split into small labelled files
     set.js pptx.js settings.js export-page.js
   shared/                    used by some apps: files.js (zip, saving files), xlsx.js (Excel writer)
 guide/                       the Guides & help pages (plain HTML: edit freely)
+assets/bsl-logo.png          company logo, used only inside exported files (never shown in the apps)
 templates/CMR21.xlsx         the company's CMR 21 form, as supplied
 tools/cmr21_template.py      prepares the form for the Excel export (read its notes)
-tools/check_refs.mjs         checks neither app calls code only the other app has
+tools/check_refs.mjs         checks no app calls code only another app has
 tests/run_tests.py           automatic tests (run before every publish)
 icons/  homepage/            app icons, homepage
-build.py                     joins everything into the two apps and the website
+build.py                     joins everything into the four apps and the website
+docs/                        for whoever works on the code (see below)
 .github/workflows/pages.yml  GitHub: test, then publish
 CHANGELOG.md                 what changed in each version
 ```
@@ -80,14 +83,24 @@ hole prefixes ...) is in `APPINFO` at the top of `core/config.js`; where code di
 `if (IS_GAS)`, `IS_DIPS`, `IS_SOAK` or `IS_PHOTO`. `tools/check_refs.mjs` checks that no app
 calls code only another app has.
 
+## Where it's going
+
+**[ROADMAP.md](ROADMAP.md)**: what each version number means, and the road to 2.0 (distribution to all staff).
+
+## For whoever works on the code
+
+- **[How the code fits together](docs/how-the-code-fits-together.md)**: the big picture, how a screen works, saving,
+  exports, updates, tests.
+- **[How to make a change](docs/how-to-make-a-change.md)**: step-by-step recipes and what to do if something breaks.
+
 ## Making a change
 
 1. Change the source files in `src/` (or ask for the change to be made).
-2. Raise the number in `VERSION` (e.g. `1.1` → `1.2`) and add a line to `CHANGELOG.md`.
+2. Raise the number in `VERSION` following [the roadmap's rules](ROADMAP.md) (fix: `1.8` → `1.8.1`; new feature: `1.8` → `1.9`) and add an entry to `CHANGELOG.md`.
 3. Upload / commit to the `main` branch.
 
 GitHub then, automatically:
-1. **checks**: builds both apps and runs `tests/run_tests.py` (a full gas round, a dips round,
+1. **checks**: builds all four apps and runs `tests/run_tests.py` (a full gas round, a dips round,
    the Excel and CSV files, every screen at 7 phone/tablet/PC sizes, a keyboard-only round on PC,
    storage warnings, backups, old-app data, and hundreds of random taps);
 2. **publishes**, only if every check passed.

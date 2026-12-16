@@ -35,16 +35,27 @@ function soakFillSheet(v, f, n) {
     set(3 + i, 0, { v: k, s: 'b' });
     set(3 + i, 1, x);
   });
+  [
+    ['Clock started', f.start ? hhmm(f.start) : ''],
+    ['Water used (litres)', val(f.vol)],
+    ['Method', 'BSL TP04 / BRE Digest 365'],
+  ].forEach(([k, x], i) => {
+    set(3 + i, 3, { v: k, s: 'b' });
+    set(3 + i, 4, x);
+  });
   // inputs (yellow: change these and everything below recalculates)
+  // B11 length top, B12 length bottom, B13 width top, B14 width bottom, B15 depth to base, B16 porosity
   set(10, 0, { v: 'Pit (type over the yellow cells to correct them)', s: 'b' });
   const inp = [
-    ['Length (m)', d.L, 'Inside length of the pit.'],
-    ['Width (m)', d.W, 'Inside width of the pit.'],
-    ['Depth to base (m bgl)', d.base, 'From ground level to the bottom of the pit.'],
+    ['Length at top (m)', d.L, 'Inside length at the top of the pit (datum level).'],
+    ['Length at bottom (m)', d.Lb, 'Inside length at the bottom. Leave blank if the sides are vertical.'],
+    ['Width at top (m)', d.W, 'Inside width at the top of the pit.'],
+    ['Width at bottom (m)', d.Wb, 'Inside width at the bottom. Leave blank if the sides are vertical.'],
+    ['Depth to base (m)', d.base, 'From the datum bar to the bottom of the pit ("depth dry").'],
     [
       'Porosity',
       has(d.por) ? d.por : 1,
-      '1 for an open pit; the free space of the gravel (e.g. 0.3) if the pit is filled.',
+      '1 for an open pit; the free space of the stone (e.g. 0.3) if filled.',
     ],
   ];
   inp.forEach(([k, x, note], i) => {
@@ -52,7 +63,32 @@ function soakFillSheet(v, f, n) {
     set(11 + i, 1, { v: val(x), s: 'in' });
     set(11 + i, 2, { v: note, s: 'note' });
   });
-  // the BRE 365 working, as formulas (B11 L, B12 W, B13 base, B14 porosity; readings from row R0)
+  // the pit's size at each level, sides taken as straight slopes from top to bottom (G:I)
+  const Lbot = 'IF(B12="",B11,B12)',
+    Wbot = 'IF(B14="",B13,B14)',
+    at = c.at || {};
+  set(10, 6, { v: 'Pit size at each level', s: 'b' });
+  set(11, 6, { v: 'Level', s: 'th' });
+  set(11, 7, { v: 'Length (m)', s: 'th' });
+  set(11, 8, { v: 'Width (m)', s: 'th' });
+  [
+    ['75% full', 'E13', 'd75'],
+    ['50% full', 'E14', 'd50'],
+    ['25% full', 'E15', 'd25'],
+  ].forEach(([k, z, key], i) => {
+    const v2 = at[key] || [];
+    set(12 + i, 6, k);
+    set(12 + i, 7, { f: `B11+(${Lbot}-B11)*${z}/B15`, v: v2[0], s: 'num3' });
+    set(12 + i, 8, { f: `B13+(${Wbot}-B13)*${z}/B15`, v: v2[1], s: 'num3' });
+  });
+  set(15, 6, 'Bottom');
+  set(15, 7, { f: Lbot, v: (at.base || [])[0], s: 'num3' });
+  set(15, 8, { f: Wbot, v: (at.base || [])[1], s: 'num3' });
+  set(16, 6, {
+    v: 'Size at depth z = top + (bottom − top) × z ÷ depth to base: straight sides between the top and bottom measurements.',
+    s: 'note',
+  });
+  // the BRE 365 working, as formulas (pit B11:B16; sizes H12:I15; readings from row R0)
   const last = R0 + Math.max(f.r.length, 1) - 1;
   const lin = (cr, lvl) =>
     cr
@@ -64,24 +100,28 @@ function soakFillSheet(v, f, n) {
       : { v: 'not reached', s: 'b' };
   const w = [
     [
-      'Depth to water at start (m bgl)',
+      'Depth to water at start (m below datum)',
       { f: `B${R0}`, v: c.start, s: 'num3' },
       'The first reading, taken as soon as the pit was full.',
     ],
     [
       'Effective depth (m)',
-      { f: 'B13-E11', v: c.eff, s: 'num3' },
+      { f: 'B15-E11', v: c.eff, s: 'num3' },
       '= depth to base − depth to water at start.',
     ],
     [
-      'Depth at 75% full (m bgl)',
-      { f: 'B13-0.75*E12', v: c.d75, s: 'num3' },
+      'Depth at 75% full (m below datum)',
+      { f: 'B15-0.75*E12', v: c.d75, s: 'num3' },
       '= depth to base − 0.75 × effective depth.',
     ],
-    ['Depth at 50% full (m bgl)', { f: 'B13-0.5*E12', v: c.d50, s: 'num3' }, 'Used for the soakage area.'],
     [
-      'Depth at 25% full (m bgl)',
-      { f: 'B13-0.25*E12', v: c.d25, s: 'num3' },
+      'Depth at 50% full (m below datum)',
+      { f: 'B15-0.5*E12', v: c.d50, s: 'num3' },
+      'Used for the soakage area.',
+    ],
+    [
+      'Depth at 25% full (m below datum)',
+      { f: 'B15-0.25*E12', v: c.d25, s: 'num3' },
       '= depth to base − 0.25 × effective depth.',
     ],
     [
@@ -101,13 +141,13 @@ function soakFillSheet(v, f, n) {
     ],
     [
       'V p75-25 (m³)',
-      { f: 'B11*B12*(E15-E13)*B14', v: c.V, s: 'num3' },
-      '= length × width × (depth at 25% − depth at 75%) × porosity: the water drained between the two levels.',
+      { f: '(E15-E13)/6*(H12*I12+4*H13*I13+H14*I14)*B16', v: c.V, s: 'num3' },
+      '= the water drained between the 75% and 25% levels: height ÷ 6 × (area at 75% + 4 × area at 50% + area at 25%) × porosity. Exact for straight sloping sides; the same as length × width × height when the sides are vertical.',
     ],
     [
       'a p50 (m²)',
-      { f: 'B11*B12+2*(B11+B12)*(B13-E14)', v: c.a50, s: 'num' },
-      '= base area + the four sides up to half full: the area the water soaks out through.',
+      { f: 'H15*I15+(H13+H15)*(B15-E14)+(I13+I15)*(B15-E14)', v: c.a50, s: 'num' },
+      '= bottom area + the four sides up to half full (each side: its average length × the height): the area the water soaks out through.',
     ],
     [
       'Soil infiltration rate f (m/s)',
@@ -122,16 +162,22 @@ function soakFillSheet(v, f, n) {
     set(11 + i, 5, { v: note, s: 'note' });
   });
   set(R0 - 1, 0, { v: 'Time (min)', s: 'th' });
-  set(R0 - 1, 1, { v: 'Depth to water (m bgl)', s: 'th' });
+  set(R0 - 1, 1, { v: 'Depth to water (m below datum)', s: 'th' });
   set(R0 - 1, 2, { v: 'Clock time', s: 'th' });
+  set(R0 - 1, 3, { v: 'TP04 time (min)', s: 'th' });
   set(R0 - 2, 0, { v: 'Readings (type over to correct; the working above updates)', s: 'b' });
   f.r.forEach((x, i) => {
     set(R0 + i, 0, { v: x.t / 60, s: 'num' });
     set(R0 + i, 1, { v: val(x.d), s: 'in' });
     set(R0 + i, 2, x.at ? hhmm(x.at) : '');
+    // the TP04 scheduled time this reading was for, if it was taken close to one
+    const k = SOAK_SCHED.find(
+      (at, j) => Math.abs(at - x.t) <= Math.max(10, Math.min(120, (schedAt(j + 1) - at) / 3)),
+    );
+    if (k !== undefined) set(R0 + i, 3, { v: k / 60, s: 'num' });
   });
   void last;
-  return { name: shName('Test ' + n), cols: [26, 16, 18, 30, 14, 60], rows };
+  return { name: shName('Test ' + n), cols: [26, 16, 18, 34, 14, 60, 12, 12, 12], rows };
 }
 
 function buildSoakXlsx(v) {
@@ -185,7 +231,18 @@ function buildSoakXlsx(v) {
 
 function soakCsv(v) {
   const s = site(v.siteId) || {},
-    out = [['Site', 'Job no.', 'Pit', 'Date', 'Test', 'Time (min)', 'Depth to water (m bgl)', 'Clock time']];
+    out = [
+      [
+        'Site',
+        'Job no.',
+        'Pit',
+        'Date',
+        'Test',
+        'Time (min)',
+        'Depth to water (m below datum)',
+        'Clock time',
+      ],
+    ];
   v.fills.forEach((f, i) =>
     f.r.forEach(x =>
       out.push([

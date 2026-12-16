@@ -18,9 +18,11 @@ opened straight from a phone's Downloads too. build.py makes it by joining:
 
 The version number lives in the file VERSION.
 """
-import datetime, json, pathlib, re, shutil, sys, urllib.parse
+import base64, datetime, json, pathlib, re, shutil, sys, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent
+# where "Report a problem" and "Leave a review" emails go (blank: the person types the address in)
+FEEDBACK_TO = ''
 SITE_URL = 'https://rm-brownfieldsolutions.github.io/'  # where the website lives (for Help links in the apps)
 SRC = ROOT / 'src'
 OUT = ROOT / 'site'
@@ -29,11 +31,11 @@ from cmr21_template import cmr21_parts  # noqa: E402
 
 # Order matters only in that config.js comes first and boot.js last.
 CORE = ['config', 'storage', 'cloud', 'helpers', 'device', 'rounds', 'navigation', 'home', 'site',
-        'settings', 'export-page', 'exports', 'events']
+        'feedback', 'settings', 'export-page', 'exports', 'events']
 
 APPS = [
     dict(folder='gas', mode='gas', name='Gas Monitoring', colour='#c8501e', icon='gas',
-         files=['shared/files', 'gas/run-maths', 'gas/results', 'gas/round', 'gas/hole-screen', 'gas/hole-sections', 'gas/runs', 'gas/settings',
+         files=['shared/files', 'gas/run-maths', 'gas/results', 'gas/round', 'gas/ambient', 'gas/hole-screen', 'gas/hole-sections', 'gas/runs', 'gas/settings',
                 'gas/export-page', 'gas/csv', 'gas/excel', 'gas/ticker'], excel=True,
          desc='Gas monitoring rounds on site, offline. Exports the CMR 21 Excel record sheet.'),
     dict(folder='gw', mode='dips', name='GW Monitoring', colour='#1d63b0', icon='gw',
@@ -42,8 +44,8 @@ APPS = [
     dict(folder='soak', mode='soak', name='Soakaway Testing', colour='#7a4fb0', icon='soak',
          files=['shared/files', 'shared/xlsx', 'soak/calc', 'soak/test', 'soak/export', 'soak/export-page'], excel=False,
          desc='Soakaway (BRE 365) tests on site, offline. Works out the infiltration rate; Excel export with formulas.'),
-    dict(folder='photo', mode='photo', name='Site Photos', colour='#2e8b57', icon='photo',
-         files=['shared/files', 'photo/store', 'photo/set', 'photo/settings', 'photo/pptx', 'photo/export-page'], excel=False,
+    dict(folder='photo', mode='photo', name='Site Photos', colour='#2e8b57', icon='photo', logo=True,
+         files=['shared/files', 'photo/geo', 'photo/store', 'photo/set', 'photo/settings', 'photo/pptx', 'photo/export-page'], excel=False,
          desc='Site photos saved the moment they are taken, described in two taps, exported to PowerPoint.'),
 ]
 
@@ -75,7 +77,12 @@ def make_app(app, host='null', head='', tail=''):
           f"const MODE = '{app['mode']}';",
           f"const APP_VERSION = '{ver}';",
           f"const HOST = {host};",
-          f"const HELP_URL = '{SITE_URL}guide/';"]
+          f"const HELP_URL = '{SITE_URL}guide/';",
+          f"const FEEDBACK_TO = '{FEEDBACK_TO}';",
+          f"const APP_SUMMARY = {json.dumps(next((t for v, d, t in summaries() if v == ver), ''))};"]
+    if app.get('logo'):  # company logo, used only inside exported files (never on screen)
+        b64 = base64.b64encode((ROOT / 'assets' / 'bsl-logo.png').read_bytes()).decode()
+        js.append(f"const EXPORT_LOGO = {{ data: '{b64}', w: 1200, h: 371 }};")
     for f in CORE + app['files'] + ['boot']:
         p = SRC / f'{"core/" if "/" not in f else ""}{f}.js'
         js.append(f'\n// ===== src/{p.relative_to(SRC).as_posix()} =====\n' + p.read_text(encoding='utf-8'))
@@ -172,9 +179,108 @@ def build():
     shutil.copy(ROOT / 'icons' / 'gas-icon-192.png', OUT / 'favicon.png')
     # guides, and a small service worker so the homepage and guides open offline too
     shutil.copytree(ROOT / 'guide', OUT / 'guide')
+    (OUT / 'guide' / 'whats-new.html').write_text(whats_new(), encoding='utf-8')
+    (OUT / 'guide' / 'roadmap.html').write_text(roadmap(), encoding='utf-8')
     pages = ['./', './index.html', './favicon.png'] + [f'./guide/{p.name}' for p in sorted((ROOT / 'guide').iterdir())]
     (OUT / 'sw.js').write_text(HOME_SW % {'ver': ver, 'files': json.dumps(pages)})
     print(f'built site/ - ' + ', '.join(a['name'] for a in APPS) + f' v{ver}')
+
+
+def summaries():
+    """[(version, date, one-line summary)] from the "In short:" lines in CHANGELOG.md, newest first."""
+    md = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8').split('\n---')[0]
+    return re.findall(r'^## (\d+(?:\.\d+)+) – ([^\n(]+?)\s*(?:\(.*\))?\nIn short: (.+)$', md, flags=re.M)
+
+
+def md_inline(t):
+    """**bold**, `code` and [links](url) in one line of the markdown files."""
+    import html
+    t = html.escape(t, quote=False)
+    t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
+    t = re.sub(r'\*(.+?)\*', r'<i>\1</i>', t)
+    t = re.sub(r'`([^`]+)`', r'<code>\1</code>', t)
+    return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', lambda m: f'<a href="{guide_link(m[2])}">{m[1]}</a>', t)
+
+
+def guide_link(url):
+    """Links between the markdown files, pointed at their pages on the website."""
+    return {'CHANGELOG.md': 'whats-new.html', 'ROADMAP.md': 'roadmap.html'}.get(url, url)
+
+
+def md_to_html(md):
+    """The plain markdown used in CHANGELOG.md and ROADMAP.md: headings, paragraphs, bullets (with ticks) and
+    "In short:" lines. Kept simple on purpose, so the files stay easy to write."""
+    out, in_list = [], False
+    def close():
+        nonlocal in_list
+        if in_list:
+            out.append('</ul>'); in_list = False
+    for line in md.splitlines():
+        if not line.strip() or line.startswith('# '):
+            continue
+        m = re.match(r'(#{2,3}) (.*)', line)
+        if m:
+            close(); n = len(m[1]); out.append(f'<h{n}>{md_inline(m[2])}</h{n}>')
+        elif line.startswith('In short: '):
+            close(); out.append(f'<p class="short"><b>In short:</b> {md_inline(line[10:])}</p>')
+        elif line.startswith('- '):
+            if not in_list:
+                out.append('<ul>'); in_list = True
+            item = line[2:]
+            tick = re.match(r'\[( |x|~)\] ', item)
+            if tick:
+                mark = {'x': '<span class="tick done">✓</span>', '~': '<span class="tick part">◐</span>',
+                        ' ': '<span class="tick">○</span>'}[tick[1]]
+                item = mark + ' ' + md_inline(item[4:])
+            else:
+                item = md_inline(item)
+            out.append(f'<li>{item}')
+        elif line.startswith('  ') and in_list:
+            out[-1] += ' ' + md_inline(line.strip())
+        else:
+            close(); out.append(f'<p>{md_inline(line)}</p>')
+    close()
+    return '\n'.join(out)
+
+
+def guide_page(title, intro, body):
+    return f"""<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} – BSL Field Apps</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header><div class="in"><small><a href="./">← Guides</a></small><h1>{title}</h1></div></header>
+<main>
+{intro}
+{body}
+</main>
+</body>
+</html>
+"""
+
+
+def whats_new():
+    """guide/whats-new.html, made from CHANGELOG.md (the field-app releases, newest first)."""
+    import html
+    md = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8').split('\n---')[0]
+    md = md.split('\n## ', 1)[1] if '\n## ' in md else md  # skip the file's own introduction
+    rows = ''.join(f'<tr><td><b>{v}</b></td><td>{html.escape(d)}</td><td>{md_inline(t)}</td></tr>' for v, d, t in summaries())
+    patch = (f'<h2>Patch notes</h2><table class="patch"><tr><th>Version</th><th>Date</th><th>In short</th></tr>{rows}</table>'
+             '<h2 style="margin-top:28px">In detail</h2>')
+    intro = ('<p>Every update to the field apps, newest first. The apps update themselves: open the app with signal and '
+             'tap <b>New version ready – tap to update</b> when it appears. Your saved data carries over. '
+             'Where the apps are heading: <a href="roadmap.html">the roadmap</a>.</p>')
+    return guide_page("What's new", intro, patch + md_to_html('## ' + md))
+
+
+def roadmap():
+    """guide/roadmap.html, made from ROADMAP.md."""
+    md = (ROOT / 'ROADMAP.md').read_text(encoding='utf-8')
+    intro = '<p class="short"><b>Now:</b> version ' + version() + '. ✓ done · ◐ part done · ○ still to do.</p>'
+    return guide_page('Roadmap', intro, md_to_html(md))
 
 
 if __name__ == '__main__':

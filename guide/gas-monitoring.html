@@ -28,8 +28,17 @@
 Gas analyser charged and calibrated, PID charged, dip meter working, spare batteries, keys for the covers.</div>
 
 <h2 id="onsite">2. On site, hole by hole</h2>
-<p>Press <b>Start gas round</b> on the site, check the engineer initials and analyser, then pick a hole.
-Each hole has the same steps, and the bar at the top shows which are done.</p>
+<p>The method is BSL's <b>TP01, Technical Protocol for Ground Gas Monitoring</b>. Press <b>Start gas round</b> on
+the site, check the engineer initials and analyser.</p>
+
+<h3>Ambient air: start and finish of the visit</h3>
+<p>Before the first hole, away from vehicles and boreholes and with clean air pumped through the analyser, tap
+<b>Take start reading</b> at the top of the round and type what the meter shows (gases and atmospheric pressure).
+Do the same at the end with <b>Take finish reading</b>: the app reminds you once every hole is done. Each is a
+single reading with its time; no peaks. In the Excel they're the first and last rows of the Summary. Normal ambient is O₂ 20.0–21.5%, CO₂ below 1%, and CH₄, CO and H₂S not
+detected. Outside that, the app tags it: <b>keep the reading as shown</b> and talk to senior staff (TP01).</p>
+
+<p>Then pick a hole. Each hole has the same steps, and the bar at the top shows which are done.</p>
 
 <h3>Conditions</h3>
 <p>Atmospheric pressure (mb) and whether it's rising, steady or falling, plus ground, wind, cloud and
@@ -39,7 +48,8 @@ readings only mean something alongside the conditions. Use <b>Copy from last hol
 <h3>Flow run</h3>
 <ol>
   <li>Connect the analyser to the gas tap, press <b>Start flow run</b>.</li>
-  <li>Type the flow (l/hr) every 30 seconds when the app asks. The clock keeps time for you.</li>
+  <li>Type the flow (l/hr) on opening, then every 30 seconds when the app asks (TP01). The clock keeps time for
+      you. Flow usually settles within 60–90 seconds.</li>
   <li>Type the <b>relative pressure in Pa</b> (the peak the analyser shows). The record sheet works out mb itself.</li>
   <li>The run finishes by itself as soon as flow reads <b>0</b>.</li>
 </ol>
@@ -50,9 +60,10 @@ readings only mean something alongside the conditions. Use <b>Copy from last hol
 <h3>Gas run</h3>
 <ol>
   <li>The first entry at 0:00 is the <b>ambient</b> (outside air) reading.</li>
-  <li>Then CH₄, CO₂, O₂, CO, H₂S … every 30 seconds.</li>
-  <li>After <b>5 identical readings in a row</b> the app offers to finish (the readings are "steady").
-      Otherwise it stops at 10 minutes.</li>
+  <li>Then CH₄, CO₂, O₂, CO, H₂S … at <b>0:30 and 1:00, then every minute</b> (TP01).</li>
+  <li>After <b>3 identical readings in a row</b> the app offers to finish (the readings are "steady"). Otherwise
+      it stops at 10 minutes: if it hasn't settled by then, TP01 says call the project manager.</li>
+  <li>Listen to the pump. A higher pitch can mean water is being drawn up the tube: stop and disconnect.</li>
 </ol>
 <p>Missed a reading? The app marks it and carries on. You can edit any reading afterwards.</p>
 
@@ -60,7 +71,9 @@ readings only mean something alongside the conditions. Use <b>Copy from last hol
 <p>Depth to water and depth to base (m below top of casing), or tap <b>Hole is dry</b>.</p>
 
 <h3>Finish</h3>
-<p>Cover and gas-tap condition, any notes, then the <b>before you leave</b> checks:
+<p>Cover and gas-tap condition, <b>Water drawn up the tubing</b> if it happened (the app shows TP01's steps:
+change a wet filter, clear or swap the tubing, check the meter before the next site), any notes, then the
+<b>before you leave</b> checks:
 gas tap closed, bung/cap back on, cover closed and secured. The app won't let you move on without them
 unless you choose to.</p>
 <p>If a hole can't be monitored (no access, flooded, lid seized …) use <b>Can't monitor</b> and pick the reason.</p>
@@ -72,7 +85,10 @@ unless you choose to.</p>
   <li><b>Summary</b> sheet first: one row per hole. Its cells are <b>formulas</b> that read from each hole's
       sheet (looked up by the hole name), so if you correct a record sheet the summary follows.</li>
   <li><b>One record sheet per hole</b>, laid out like the paper CMR 21, with readings at 30-second rows,
-      peak and steady values, conditions and notes. Ambient readings sit in the 0:00 row.</li>
+      peak and steady values, conditions and notes. Each hole's 0:00 row is its own ambient reading.</li>
+  <li>The <b>site ambient</b> readings are part of the Summary table: the start reading is the <b>first row</b>, the
+      finish reading the <b>last row</b> after the holes, each with its time. As single readings, they go in the <b>Steady</b>
+      columns (with CO, H₂S and PID); Peak is left blank.</li>
   <li>Relative pressure: you typed Pa; the mb cell is a formula (<code>Pa ÷ 100</code>) so you can see where it came from.</li>
   <li>On the summary, a reading of 0 is shown as <b>0.1</b>, following company convention for below-detection results.</li>
   <li>Print set-up is done: record sheets on A4 portrait, the summary landscape.</li>

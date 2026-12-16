@@ -1,22 +1,130 @@
 # Changelog
 
-Both apps share one source and one version number.
+All four apps share one source and one version number. Each version starts with a one-line **In short** (the
+patch notes: shown in the apps after an update and at the top of the website's What's new page), then the detail. What the numbers mean and where the apps are heading: [ROADMAP.md](ROADMAP.md).
 
-## Road to 2.0
-The goal for 2.0: easy to read, easy to change, hard to break.
-- [x] Source split into small, labelled files (1.1)
-- [x] Excel template kept as the real CMR 21 file, prepared at build time (1.1)
-- [x] Automatic tests run before every publish (1.1)
-- [x] GW app carries no gas code (1.1)
-- [x] Break the biggest files into smaller pieces (1.2)
-- [x] More automatic tests: every screen size, PC keyboard, storage warnings (1.2)
-- [~] Clearer names inside the code: key to short names added, worst ones renamed (1.2); more as files are touched
-- [x] Storage built for years of use (1.3)
-- [x] Guides on the website (1.3)
-- [~] Shared kit for every app: Soakaway Testing and Site Photos built on it (1.3, first versions to trial)
-- [ ] Your next big feature
+## 1.8.4 – 16 Dec 2026
+In short: Ambient readings are now the first and last rows of the CMR 21 Summary table.
+
+- Gas, CMR 21 Summary: the **start ambient** is the first row of the table and the **finish ambient** the last row
+  after the holes, with date, time and atmospheric pressure. As single readings, the gases go in the **Steady**
+  columns (CH₄, CH₄ LEL, CO₂, O₂) plus CO, H₂S and PID, with Peak left blank; the notes say "single reading
+  (TP01)" (and anything outside the normal ambient range). Replaces the separate block from 1.8.3.
+- The ambient reading now has a PID box.
+
+## 1.8.3 – 16 Dec 2026
+In short: Gas follows TP01 (reading times, start and finish ambient); soak back to metres with top and bottom pit sizes.
+
+Gas Monitoring, matched to BSL's TP01 (Technical Protocol for Ground Gas Monitoring):
+- **Gas readings at 0:00, 0:30, 1:00, then every minute**, and steady after **3** identical readings in a row
+  (was every 30 s, and 5 in a row). Flow is still every 30 s. Settings → Gas run can switch back to a fixed interval.
+- **Site ambient air at the start and finish of the visit**, at the top of the round: one reading each with its
+  time (no peaks), a tag if outside TP01's normal ranges, and a reminder once every hole is done. On the CMR 21
+  **Summary** sheet (moved into the table in 1.8.4).
+- **Water drawn up the tubing:** a quiet option with the cover and tap condition, showing TP01's steps, and noted
+  in the export.
+- The gas guide follows TP01.
+
+Soakaway Testing:
+- **Back to metres** throughout (no mm).
+- **Length and width at the top and at the bottom**, used as measured (no averaging): the sides are taken as
+  straight slopes between them, so the volume drained and the soakage area follow the pit's real shape. Leave the
+  bottom blank for vertical sides (plain BRE 365). The Excel shows the pit's size at each level and the formulas
+  behind it; checked against a hand calculation and LibreOffice.
+- **Stone fill is now an option**, not one of the main buttons: open pit is the normal case.
+- Fixed: a finished, valid test could send the screen back to home (from 1.8.2).
+
+## 1.8.2 – 16 Dec 2026
+In short: Soakaway Testing follows TP04: the reading schedule with reminders, mm from the datum bar, top and base sizes.
+
+Soakaway Testing, matched to BSL's TP04 (Technical Protocol for Soakaway Tests):
+- **Reading schedule:** under the clock, the next reading due on the TP04 schedule (every 30 s to 5 min, every
+  minute to 10 min, every 5 min to 30 min, every 15 min to 1 h, then every 30 min) and any missed. A beep and buzz
+  when a reading is due; *Reminders* turns it off. Extra readings can still be taken at any time.
+- Depths in mm below the datum bar (replaced by metres in 1.8.3).
+- Pit size at the top and at the base, averaged (replaced in 1.8.3: used as measured).
+- **Notes with the time** in one tap: Wall collapse, IBC / bowser refilled, Rain, or your own words.
+- **Water used** (litres) and the clock start time for each test.
+- **2-hour minimum:** a reminder while the test runs, and a question if it's finished before 2 hours without
+  passing 25% full.
+- With stone fill, a reminder to dip inside a standpipe in the centre of the pit.
+- **Excel:** length and width at top and base (the average worked out by formula), start time, water used, and
+  every reading in m and mm with the TP04 time it was taken for. Checked: it recalculates to the same f.
+- The soakaway guide now follows TP04.
+
+## 1.8.1 – 16 Dec 2026
+In short: The roadmap is now on GitHub and the website: what each version number means and the road to 2.0.
+
+- **Roadmap** (`ROADMAP.md`, and Guides → Roadmap on the website): what major, minor and patch numbers mean, the
+  headstones (1.x beta, 2.0 distribution for all staff, 3.0 company-owned, 4.0 connected), and the checklists for
+  1.8 preparation, the 1.9 field trial and 2.0.
+- The 1.9 field trial ends when its checklist is covered, not after a set number of weeks.
+- Linked from the homepage, the What's new page and the README.
+
+## 1.8 – 16 Dec 2026
+In short: Report a problem and Leave a review in every app; patch notes; guides for changing the code.
+
+For everyone:
+- Settings → **Feedback**: **Report a problem** and **Leave a review**. Each opens an email that's already written,
+  with the app version, phone type and any recent errors added at the bottom, so nobody needs to know them. The text
+  is also copied, in case no email app opens (paste it into Teams instead). No GitHub account needed.
+- The "Something went wrong" screen has a Report a problem button too.
+- **Patch notes**: every version now has a one-line summary. They're listed at the top of the What's new page, the
+  app shows the latest one after updating, and Settings → About shows what's new in this version.
+
+For whoever works on the code:
+- `docs/how-the-code-fits-together.md` and `docs/how-to-make-a-change.md`, linked from the README.
+
+## 1.7 – 15 Dec 2026
+In short: Soak reading checks, undo and a drained bar; photo sets show whether they're exported; a What's new page.
+
+Soakaway Testing:
+- A depth below the pit base isn't saved (with a message to check it). A reading higher than the last one asks
+  "Is that right?" first. The time is still taken the moment Save is tapped.
+- **Undo last reading** button while a test runs (asks first).
+- Quick porosity buttons: Open pit (1) or Gravel / stone filled (0.3).
+- Bar under the clock showing how much of the pit has drained, with the 25% and 75% marks.
+- The screen stays on while a test is running.
+
+Site Photos:
+- The app remembers when each set was exported. Sets show **exported**, **not exported** or **changed since
+  export** (a photo added, removed or re-described after exporting), in the list and on the Export page.
+- The Delete set box says when the PowerPoint and zip were made.
+- Settings → **Free up space**: photo count, a warning about sets not fully exported, and a button to delete
+  exported sets older than 30 days (asks first; sets not exported are never included).
+
+For everyone:
+- **What's new** page on the website (this list), linked from the homepage and every app's Settings.
+- After an update, each app says once which version it's now on.
+- Settings → About now describes the right app in Soakaway Testing and Site Photos (it said GW Monitoring).
+
+Behind the scenes:
+- GitHub's checks give a failed check one more try before stopping the update, as GitHub's computers are
+  sometimes slow. A real fault fails both times. Time limits added so a stuck check can't run for hours.
+- New automatic checks: the soak keypad guards and undo, export tracking, and clearing exported photo sets.
+
+## 1.6 – 15 Dec 2026
+In short: Photoboard: general photos first, then a new page for each hole.
+
+Site Photos:
+- Photoboard order: general photos (no hole) all together first, then each hole in name order, and every hole starts
+  on a new page. Photo numbers follow that order, in the app, the PowerPoint and the photos zip alike.
+- In the app, photos are shown under headings: General, then each hole.
+
+## 1.5 – 15 Dec 2026
+In short: Photoboard PowerPoint matches the company layout; optional GPS position on photos.
+
+Site Photos:
+- PowerPoint now matches the company photoboard: A4 landscape, 2 × 2 photos with "Photo N – date time" under each,
+  grey panel with "Photo Descriptions" boxes, the Brownfield Solutions logo, CLIENT / JOB NO. / JOB NAME /
+  PHOTOBOARD TITLE boxes and the page number. The logo is used only in the exported file, never in the apps.
+- Optional GPS position with each photo (shown as British National Grid easting/northing with the accuracy in
+  square brackets, plus the standard note on the slide). Tap the 📍 button to turn it off.
+- Client comes from the site page; the photoboard title from the set.
 
 ## 1.4 – 15 Dec 2026
+In short: Soak tests default to trial pits; Site Photos takes general photos with less structure.
+
 - Soakaway Testing: new sites default to trial pits (TP).
 - Site Photos: less structure. No "type of work" to pick; the quick descriptions now cover general photos
   (site overview, working, plant, weather and ground conditions, environment, access, welfare, hazards, services) as
@@ -24,6 +132,8 @@ The goal for 2.0: easy to read, easy to change, hard to break.
   Optional title when starting a set.
 
 ## 1.3 – 15 Dec 2026
+In short: New Soakaway Testing and Site Photos apps; storage built for years of use; guides on the website.
+
 New apps, built on the same shared code so they look and work the same (first versions, to trial):
 - **Soakaway Testing** (purple SOAK): pit size, a running clock, depth-to-water readings on the big keypad, live graph,
   the BRE 365 infiltration rate worked out as you go, clear reasons when a test isn't valid, lowest of the fills as the
@@ -48,6 +158,8 @@ For everyone:
   getting stuck on "Loading…".
 
 ## 1.2 – 14 Dec 2026
+In short: Tidier on small screens; the code split into smaller, clearer files.
+
 For people using the apps:
 - Long site names in the top bar now shorten with … instead of running off the screen.
 - On small phones, the long export buttons wrap onto two lines instead of being cut off.
@@ -59,6 +171,8 @@ Behind the scenes:
 - A key to the short names used in the code (S, A, v, r ...) at the top of `core/config.js`; the two most cryptic names renamed.
 
 ## 1.1 – 14 Dec 2026
+In short: Initials always in capitals; a flow run ends on one zero; readable source with automatic tests.
+
 For people using the apps:
 - Engineer initials are always typed in capitals.
 - Flow run finishes as soon as flow reads 0 once (was: first reading 0, or 0 twice in a row).
@@ -71,6 +185,8 @@ Behind the scenes (nothing else looks or works differently):
 - GW Monitoring no longer contains any gas-round code (125 KB instead of 162 KB).
 
 ## 1.0 – 14 Dec 2026 (first GitHub release)
+In short: Gas and GW split into two apps, published on GitHub.
+
 Gas Monitoring and GW Monitoring, split out of the old Borehole Monitor app.
 - Two apps with their own icons (orange GAS, blue GW), names, saved data and backup files.
 - First start on a device that had Borehole Monitor brings across that app's rounds. The old data is left untouched.

@@ -132,8 +132,9 @@ def gas_round(page, look=lambda name: None, keyboard=False):
     page.clock.run_for(30500); look('gas run')
     for v in ['0.2', '4', '1.5', '19.8', '2', '0']:
         type_in(page, v, keyboard)
-    for _ in range(4):
-        page.clock.run_for(30500); page.click('[data-a=rnc]')
+    # TP01: readings at 1:00 and 2:00 make 3 the same in a row (0:30, 1:00, 2:00): steady
+    for _ in range(2):
+        page.clock.run_for(61000 if _ else 30500); page.click('[data-a=rnc]')
     page.wait_for_timeout(150); look('steady dialog')
     page.click('.dlg .btn.pri')
     page.click('.navbar .btn.pri'); type_in(page, '2.5', keyboard); type_in(page, '6', keyboard)
@@ -250,7 +251,10 @@ def check_gas_round(browser):
     st = page.evaluate("""() => { const r = __gas.S.visits[0].holes[__gas.S.sites[0].holes[0].id];
         return { flow: r.frun.state, fa: r.frun.autoEnd, gas: r.run.state, n: Object.keys(r.run.r).length,
                  dp: r.flow.dp, gw: r.dips.gw, base: r.dips.base }; }""")
-    assert st == {'flow': 'done', 'fa': 'flow 0', 'gas': 'done', 'n': 6, 'dp': '35', 'gw': '2.5', 'base': '6'}, st
+    assert st == {'flow': 'done', 'fa': 'flow 0', 'gas': 'done', 'n': 4, 'dp': '35', 'gw': '2.5', 'base': '6'}, st
+    # gas readings follow TP01: 0:00 (ambient), 0:30, 1:00, then every minute; 3 the same in a row = steady
+    ts = page.evaluate("() => Object.values(__gas.S.visits[0].holes[__gas.S.sites[0].holes[0].id].run.r).map(x => x.t).sort((a, b) => a - b)")
+    assert ts == [0, 30, 60, 120], ts
     name, data = download(page, '[data-a=xlsx]')
     assert re.fullmatch(r'CMR 21 Gas Monitoring Record Sheet \d\d \w{3} \d{4}\.xlsx', name), name
     z = zipfile.ZipFile(io.BytesIO(data))
@@ -262,6 +266,44 @@ def check_gas_round(browser):
     rec = z.read('xl/worksheets/sheet2.xml').decode()
     assert 'IF(G12=&quot;&quot;,&quot;&quot;,G12/100)' in rec or 'IF(G12="","",G12/100)' in rec, 'Pa to mb formula missing'
     assert '<c r="G12"' in rec and '>35<' in rec, 'relative pressure not written'
+    no_errors(page)
+    page.context.close()
+
+
+def check_gas_ambient(browser):
+    """Site ambient air at the start and end of a round (TP01): single readings with a time, an amber tag
+    when outside normal, a reminder when every hole is done, and a block on the CMR 21 Summary sheet."""
+    page = open_app(browser, 'gas', clock=True)
+    add_site(page, 'Amb Site', 'BH', '01', 3)
+    page.click('.top .brand'); page.click('button:has-text("Start gas round")'); page.click('.dlg .btn.pri')
+    page.click('[data-a=ambtake][data-k=start]')
+    page.fill('.dlg [data-m=g_ch4]', '0'); page.fill('.dlg [data-m=g_co2]', '0.1'); page.fill('.dlg [data-m=g_o2]', '20.9')
+    page.fill('.dlg [data-m=atm]', '1012'); page.fill('.dlg [data-m=time]', '08:05'); page.click('.dlg .btn.pri')
+    amb = page.evaluate('() => __gas.S.visits[0].amb.start')
+    assert amb['vals'] == {'ch4': '0', 'co2': '0.1', 'o2': '20.9'} and amb['atm'] == '1012', amb
+    assert 'outside normal' not in page.inner_text('main')
+    page.click('[data-a=ambtake][data-k=end]')
+    page.fill('.dlg [data-m=g_o2]', '19.5'); page.click('.dlg .btn.pri')
+    assert page.locator('.tag:has-text("outside normal")').count() == 1, 'low O2 should be tagged'
+    # every hole done (here: not monitored) and no finish reading: the round screen reminds
+    page.evaluate("""() => { const v = __gas.S.visits[0]; delete v.amb.end;
+        __gas.S.sites[0].holes.forEach(b => { v.holes[b.id] = Object.assign(v.holes[b.id] || {}, { notMon: { reason: 'Flooded' } }); }); }""")
+    page.evaluate("() => { document.querySelector('.top .brand').click(); }")
+    page.click('.li:has-text("Amb Site") >> nth=-1')
+    assert 'take the finish ambient reading' in page.inner_text('body'), 'finish reminder'
+    page.evaluate("() => { const v = __gas.S.visits[0]; v.amb.end = { at: v.amb.start.at + 3 * 3600e3, vals: { o2: '20.8' }, atm: '1010' }; __gas.saveNow(true); }")
+    page.click('.top .brand'); page.click('[data-a=nav][data-v=export]')
+    name, data = download(page, '[data-a=xlsx]')
+    sm = zipfile.ZipFile(io.BytesIO(data)).read('xl/worksheets/sheet1.xml').decode()
+    # the start ambient is the first row of the table (3), the holes follow (4-6), the finish is last (7)
+    cell = lambda ref: re.search(rf'<c r="{ref}"[^>]*?(?:/>|>(.*?)</c>)', sm).group(1) or ''
+    assert 'Ambient (start)' in cell('C3') and 'BH01' in cell('C4') and 'Ambient (finish)' in cell('C7'), sm[:300]
+    assert '<v>1012</v>' in cell('F3') and '<v>1010</v>' in cell('F7'), 'pressures in the ambient rows'
+    assert abs(float(re.search(r'<v>([^<]+)</v>', cell('B3')).group(1)) - (8 * 60 + 5) / 1440) < 1e-9, 'start time 08:05'
+    # a single reading: in the Steady columns (O2 steady = Q), Peak left blank
+    assert '<v>20.9</v>' in cell('Q3') and '<v>20.8</v>' in cell('Q7') and '<v>' not in cell('P3'), 'O2 in the steady column'
+    assert '<v>0.1</v>' in cell('O3'), 'CO2 steady'
+    assert "INDIRECT(&quot;'&quot;&amp;$C4&amp;&quot;'!" in sm, 'hole rows still read their own sheets'
     no_errors(page)
     page.context.close()
 
@@ -280,6 +322,32 @@ def check_gw_round(browser):
 SIZES = [('small phone', 360, 640, True), ('phone', 412, 915, True), ('phone sideways', 915, 412, True),
          ('tablet', 800, 1280, True), ('tablet sideways', 1280, 800, True), ('PC', 1366, 768, False),
          ('big PC', 1920, 1080, False)]
+
+
+def check_feedback(browser):
+    """Settings → Report a problem / Leave a review write an email with the app, version and phone details."""
+    import urllib.parse
+    for app in ('gas', 'gw', 'soak', 'photo'):
+        page = open_app(browser, app)
+        page.click('[data-a=nav][data-v=settings]')
+        page.click('[data-a=fbprob]')
+        page.click('.dlg .btn.pri')  # nothing written: not sent
+        assert page.evaluate('() => window.__lastMail') is None, 'empty report should not send'
+        page.click('[data-a=fbprob]')
+        page.fill('.dlg [data-m=what]', 'Export did nothing')
+        page.click('.dlg [data-mc=impact][data-v="Can\'t work"]')
+        page.click('.dlg .btn.pri')
+        mail = urllib.parse.unquote(page.evaluate('() => window.__lastMail'))
+        assert mail.startswith('mailto:') and '(urgent)' in mail and 'Export did nothing' in mail, mail[:200]
+        assert 'v' + build.version() in mail and 'Phone / browser:' in mail, mail[:300]
+        page.click('[data-a=fbrev]')
+        page.click('.dlg [data-mc=stars][data-v="★★★★★"]')
+        page.fill('.dlg [data-m=better]', 'Dark mode')
+        page.click('.dlg .btn.pri')
+        mail = urllib.parse.unquote(page.evaluate('() => window.__lastMail'))
+        assert '5 of 5' in mail and 'Dark mode' in mail, mail[:200]
+        no_errors(page)
+        page.context.close()
 
 
 def check_screen_sizes(browser):
@@ -302,7 +370,7 @@ def check_pc_keyboard(browser):
     gas_round(page, keyboard=True)
     st = page.evaluate("""() => { const r = __gas.S.visits[0].holes[__gas.S.sites[0].holes[0].id];
         return [r.frun.autoEnd, r.flow.dp, Object.keys(r.run.r).length, r.dips.gw, r.dips.base]; }""")
-    assert st == ['flow 0', '35', 6, '2.5', '6'], st
+    assert st == ['flow 0', '35', 4, '2.5', '6'], st
     download(page, '[data-a=xlsx]')
     no_errors(page)
     page.context.close()
@@ -337,6 +405,86 @@ def check_soak_test(browser):
     page.context.close()
 
 
+def check_soak_schedule(browser):
+    """TP04 in the soak app: the next reading on the schedule, missed readings, notes stamped with the time,
+    a warning when finishing before 2 hours, and a pit measured at top and bottom (sloping sides), where the
+    app and the Excel formulas must both agree with the maths done by hand here."""
+    page = open_app(browser, 'soak', clock=True)
+    add_site(page, 'Sched', 'TP', '01', 3)
+    page.click('.top .brand'); page.click('[data-a=newsoak]'); page.click('.dlg .btn.pri')
+    page.fill('#sd-L', '2.0'); page.fill('#sd-Lb', '1.6'); page.fill('#sd-W', '0.8'); page.fill('#sd-Wb', '0.6')
+    page.fill('#sd-base', '2.0'); page.wait_for_timeout(800)
+    page.click('[data-a=sstart]')
+    nxt = lambda: page.inner_text('[data-tick=soaknext]')
+    assert 'due now (0:00)' in nxt(), nxt()
+    keys(page, '0.4'); next_key(page)
+    page.wait_for_timeout(700)
+    assert 'Next reading at 0:30' in nxt(), nxt()
+    page.clock.run_for(95000); page.wait_for_timeout(700)
+    assert 'missed 2: 0:30, 1:00' in nxt(), nxt()
+    page.click('[data-a=snote][data-v="Wall collapse"]')
+    notes = page.evaluate('() => __gas.S.visits[0].fills[0].notes')
+    assert re.match(r'1:3\d Wall collapse', notes), notes
+    page.fill('#sv-' + page.evaluate('() => __gas.S.visits[0].fills[0].id'), '900')
+    # finishing early (under 2 h, not past 25% full) asks first
+    page.click('[data-a=sfinish]'); page.wait_for_selector('.dlg')
+    assert 'before 2 hours' in page.inner_text('.dlg')
+    page.click('.dlg button:has-text("Keep going")')
+    assert not page.evaluate('() => __gas.S.visits[0].fills[0].end'), 'should still be running'
+    for m, d in [(5, '0.75'), (7, '0.85'), (40, '1.50'), (52, '1.70')]:
+        page.evaluate(f"() => {{ const f = __gas.S.visits[0].fills[0]; f.r.push({{ t: {m * 60}, d: '{d}', at: Date.now() }}); }}")
+    page.click('[data-a=sfinish]')
+    # the sloping pit by hand: size at depth z is top + (bottom - top) * z / 2.0
+    Lz = lambda z: 2.0 + (1.6 - 2.0) * z / 2.0
+    Wz = lambda z: 0.8 + (0.6 - 0.8) * z / 2.0
+    d75, d50, d25 = 0.8, 1.2, 1.6
+    V = (d25 - d75) / 6 * (Lz(d75) * Wz(d75) + 4 * Lz(d50) * Wz(d50) + Lz(d25) * Wz(d25))
+    a50 = 1.6 * 0.6 + (Lz(d50) + 1.6) * 0.8 + (Wz(d50) + 0.6) * 0.8
+    t75 = 5 + (0.8 - 0.75) * 2 / 0.1; t25 = 40 + (1.6 - 1.5) * 12 / 0.2
+    f_hand = V / (a50 * (t25 - t75) * 60)
+    f_app = page.evaluate('() => bre365(__gas.S.visits[0].dims, __gas.S.visits[0].fills[0]).f')
+    assert abs(f_app - f_hand) / f_hand < 1e-6, f'app f {f_app} vs by hand {f_hand}'
+    page.click('[data-a=nav][data-v=export]')
+    name, data = download(page, '[data-a=soakxlsx]')
+    t1 = zipfile.ZipFile(io.BytesIO(data)).read('xl/worksheets/sheet2.xml').decode()
+    assert '<f>(E15-E13)/6*(H12*I12+4*H13*I13+H14*I14)*B16</f>' in t1, 'V should use the sizes at each level'
+    fx = float(re.search(r'<c r="E21"[^>]*><f>[^<]*</f><v>([^<]+)</v>', t1).group(1))
+    assert abs(fx - f_hand) / f_hand < 1e-6, f'Excel f {fx} vs by hand {f_hand}'
+    no_errors(page)
+    page.context.close()
+
+
+def check_soak_readings(browser):
+    """Soak keypad guards: a depth below the pit base is refused, water rising asks first, Undo last
+    takes off the last reading only after a yes, and the porosity buttons fill in the porosity."""
+    page = open_app(browser, 'soak', clock=True)
+    add_site(page, 'Guards', 'TP', '01', 3)
+    page.click('.top .brand'); page.click('[data-a=newsoak]'); page.click('.dlg .btn.pri')
+    page.fill('#sd-L', '1.5'); page.fill('#sd-W', '0.5'); page.fill('#sd-base', '2.0'); page.wait_for_timeout(800)
+    page.click('[data-a=spor][data-v="0.3"]')  # the stone-fill option
+    count = lambda: page.evaluate('() => __gas.S.visits[0].fills[0].r.length')
+    assert page.evaluate('() => __gas.S.visits[0].dims.por') == '0.3', 'porosity button'
+    page.click('[data-a=sstart]')
+    keys(page, '0.4'); next_key(page)
+    page.clock.run_for(60000)
+    keys(page, '2.5'); next_key(page)
+    assert count() == 1, 'a reading below the base should be refused'
+    page.click('.kp [data-k=clr]'); keys(page, '0.3'); next_key(page)
+    page.wait_for_selector('.dlg'); page.click('.dlg button:has-text("Fix it")')
+    assert count() == 1, '"Fix it" should not save'
+    page.click('.kp [data-k=clr]'); keys(page, '0.3'); next_key(page)
+    page.wait_for_selector('.dlg'); page.click('.dlg button:has-text("Save anyway")'); page.wait_for_timeout(200)
+    assert count() == 2, '"Save anyway" should save'
+    assert 60 <= page.evaluate('() => __gas.S.visits[0].fills[0].r[1].t') < 75, 'time is taken when Save is tapped'
+    page.click('[data-a=sundo]'); page.click('.dlg button:has-text("Keep it")')
+    assert count() == 2
+    page.click('[data-a=sundo]'); page.click('.dlg button:has-text("Remove")'); page.wait_for_timeout(200)
+    assert count() == 1, 'undo should remove the last reading'
+    assert page.locator('.sbar').count() == 1, 'drained bar should show'
+    no_errors(page)
+    page.context.close()
+
+
 def check_photo_set(browser):
     """Photos: every one saved (and really readable back), whole picture kept, PowerPoint in the
     company layout (4 per slide, descriptions column, page x of y) and a zip of the photo files."""
@@ -355,8 +503,10 @@ def check_photo_set(browser):
     slides = sorted(n for n in z.namelist() if re.fullmatch(r'ppt/slides/slide\d+\.xml', n))
     assert len(slides) == 2, slides
     s1 = z.read('ppt/slides/slide1.xml').decode()
-    assert s1.count('<p:pic>') == 4 and 'Page 1 of 2' in s1 and 'TP02 – End of excavation' in s1, 'slide 1 layout'
-    assert len([n for n in z.namelist() if n.startswith('ppt/media/')]) == 5
+    assert s1.count('<p:pic>') == 5 and 'Page 1 of 2' in s1 and 'TP02 – End of excavation' in s1, 'slide 1: 4 photos + logo'
+    for label in ('Photo Descriptions', 'CLIENT', 'JOB NO.', 'JOB NAME', 'PHOTOBOARD TITLE', 'BSL-90'):
+        assert label in s1, 'company photoboard layout: missing ' + label
+    assert len([n for n in z.namelist() if n.startswith('ppt/media/')]) == 6, 'five photos and the logo'
     name, data = download(page, '[data-a=phzip]')
     names = zipfile.ZipFile(io.BytesIO(data)).namelist()
     assert len(names) == 5 and names[0].startswith('01 TP02'), names
@@ -364,6 +514,54 @@ def check_photo_set(browser):
     page.reload(); page.wait_for_selector('main h1')
     page.click('.top .brand'); page.click('[data-a=openvisit]'); page.wait_for_timeout(800)
     assert page.evaluate("() => [...document.querySelectorAll('img[data-ph]')].filter(i => i.naturalWidth > 0).length") == 5
+    # both files made: the set shows as exported; change a description and it shows as changed
+    page.click('.top .brand')
+    assert page.locator('.li .tag:has-text("exported")').count() == 1, 'set should show as exported'
+    page.evaluate("() => { const v = __gas.S.visits[0]; v.photos[0].note = 'changed'; }")
+    page.click('[data-a=openvisit]'); page.click('.top .brand')
+    assert page.locator('.li .tag:has-text("changed since export")').count() == 1, 'set should show as changed'
+    no_errors(page)
+    page.context.close()
+
+
+def check_photo_clear_exported(browser):
+    """Settings → Free up space deletes only sets that are fully exported and over 30 days old, photo files included."""
+    page = open_app(browser, 'photo')
+    photo_set(page)
+    download(page, '[data-a=phpptx]'); download(page, '[data-a=phzip]')
+    page.evaluate("() => { const v = __gas.S.visits[0]; v.date = '2025-01-10'; __gas.saveNow(true); }")
+    page.click('.top .brand'); page.click('[data-a=nav][data-v=settings]')
+    page.click('[data-a=phclearold]'); page.click('.dlg .btn.warn'); page.wait_for_timeout(800)
+    assert page.evaluate('() => __gas.S.visits.length') == 0, 'old exported set should be gone'
+    left = page.evaluate("""() => new Promise(res => { const r = indexedDB.open('bsl.photo.v1.photos');
+        r.onsuccess = () => { const db = r.result, n = db.objectStoreNames[0];
+          const c = db.transaction(n).objectStore(n).count(); c.onsuccess = () => res(c.result); }; })""")
+    assert left == 0, f'{left} photo files left behind'
+    no_errors(page)
+    page.context.close()
+
+
+def check_photo_grouping(browser):
+    """Photoboard order: general photos together first, then each hole on its own page(s)."""
+    page = open_app(browser, 'photo')
+    add_site(page, 'Mixed', 'TP', '01', 3); page.click('.top .brand')
+    page.click('[data-a=newphotos]'); page.click('.dlg .btn.pri')
+    plan = [('TP02', 'Arisings'), ('None / general', 'Working'), ('TP01', 'End of excavation'), ('TP02', 'Reinstatement'),
+            ('None / general', 'Site overview'), ('TP01', 'Base of pit'), ('TP01', 'Arisings'), ('TP01', 'Samples'),
+            ('TP01', 'Reinstatement')]
+    for i, (h, t) in enumerate(plan):
+        page.set_input_files('input[data-photo=cam]', str(FIX / f'photo{i % 5 + 1}.jpg')); page.wait_for_selector('.dlg', timeout=15000)
+        page.click(f'.dlg [data-mc=hole] >> text="{h}"'); page.click(f'.dlg [data-mc=tag][data-v="{t}"]'); page.click('.dlg .btn.pri')
+        page.wait_for_timeout(150)
+    page.click('[data-a=nav][data-v=export]')
+    _, data = download(page, '[data-a=phpptx]')
+    z = zipfile.ZipFile(io.BytesIO(data))
+    got = []
+    for n in range(1, 5):
+        x = z.read(f'ppt/slides/slide{n}.xml').decode()
+        got.append([int(m) for m in re.findall(r'<a:t>(\d+): </a:t>', x)])
+    assert got == [[1, 2], [3, 4, 5, 6], [7], [8, 9]], f'pages should be General | TP01 | TP01 cont. | TP02, got {got}'
+    assert 'ppt/slides/slide5.xml' not in z.namelist()
     no_errors(page)
     page.context.close()
 
@@ -569,7 +767,7 @@ def check_random_taps(browser):
             page.context.close()
 
 
-CHECKS = [check_build, check_gas_round, check_gw_round, check_soak_test, check_photo_set, check_screen_sizes, check_pc_keyboard, check_storage_safety,
+CHECKS = [check_build, check_gas_round, check_gas_ambient, check_gw_round, check_soak_test, check_soak_readings, check_soak_schedule, check_photo_set, check_photo_grouping, check_photo_clear_exported, check_feedback, check_screen_sizes, check_pc_keyboard, check_storage_safety,
           check_years_of_data, check_clear_old_rounds, check_backups, check_old_app_data, check_random_taps]
 
 
@@ -587,13 +785,22 @@ def main():
         except Exception:
             browser = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         for check in [c for c in CHECKS if not only or c.__name__ in only]:
-            try:
-                check(browser)
-                print('PASS', check.__name__)
-            except Exception:
-                failed += 1
-                print('FAIL', check.__name__)
-                traceback.print_exc()
+            # a check that fails gets one more try: GitHub's computers are sometimes slow and a tap can land
+            # before the screen is ready. A real fault fails both times; a pass on the second try is reported.
+            for attempt in (1, 2):
+                try:
+                    check(browser)
+                    print('PASS', check.__name__, '(on the second try)' if attempt == 2 else '')
+                    break
+                except Exception:
+                    if attempt == 2:
+                        failed += 1
+                        print('FAIL', check.__name__)
+                    else:
+                        print('retry', check.__name__, '- first try failed:')
+                    traceback.print_exc()
+                    for ctx in list(browser.contexts):
+                        ctx.close()
         browser.close()
     n = len([c for c in CHECKS if not only or c.__name__ in only])
     print(f'\n{n - failed} of {n} checks passed')

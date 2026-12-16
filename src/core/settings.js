@@ -19,6 +19,7 @@ function vSettings() {
   ${
     IS_GAS
       ? `<div class="card"><h2>Gas run</h2><div class="grid" style="margin-top:10px"><label class="f">Reading interval <small>seconds</small><input id="st-int" class="n" inputmode="numeric" data-st="interval" value="${st.interval}"></label><label class="f">Target duration <small>seconds</small><input id="st-tg" class="n" inputmode="numeric" data-st="target" value="${st.target}"></label></div>
+  <p style="font-weight:600;margin:14px 0 6px">Gas readings</p><div class="chips"><button class="chip ${st.gasTiming !== 'interval' ? 'on' : ''}" data-a="gastiming" data-v="tp01">TP01 – 0:00, 0:30, 1:00, then every minute</button><button class="chip ${st.gasTiming === 'interval' ? 'on' : ''}" data-a="gastiming" data-v="interval">Every ${st.interval} s</button></div><p class="hint">Flow is always read every ${st.interval} s (TP01: every 30 s until steady). TP01 applies to the fixed clock.</p>
   <p style="font-weight:600;margin:14px 0 6px">Clock</p><div class="chips"><button class="chip ${st.pace !== 'paced' ? 'on' : ''}" data-a="pace" data-v="fixed">Fixed – a prompt every ${st.interval} s regardless</button><button class="chip ${st.pace === 'paced' ? 'on' : ''}" data-a="pace" data-v="paced">Paced – next prompt ${st.interval} s after each entry</button></div>
   <p class="hint">Fixed matches the analyser's own clock; late readings are flagged with their real time. Paced never builds a queue, which helps when you're on your own.</p>
   <p style="font-weight:600;margin:14px 0 6px">Prompt sound / vibration</p><div class="chips"><button class="chip ${st.beep ? 'on' : ''}" data-a="beep" data-v="1">On</button><button class="chip ${!st.beep ? 'on' : ''}" data-a="beep" data-v="0">Off</button></div></div>
@@ -30,7 +31,7 @@ function vSettings() {
   }
   ${IS_PHOTO ? photoSettingsCard() : ''}
   ${storageCard()}
-  <div class="card"><h2>Help &amp; guides</h2><p class="hint">How to use the app, saving and backups, and background on the site work.</p><div class="row"><a class="btn" href="${HELP_URL}${APPINFO.help}" target="_blank" rel="noopener">How to use ${APP_NAME}</a><a class="btn" href="${HELP_URL}" target="_blank" rel="noopener">All guides</a></div></div><div class="card"><h2>About</h2><p><b>${APP_NAME} v${APP_VERSION}</b></p><p class="hint">${IS_GAS ? 'Gas monitoring rounds with the CMR 21 Excel record sheet. Groundwater-only rounds are in the GW Monitoring app.' : 'Groundwater dips rounds with the CSV for the monitoring sheet. Gas rounds are in the Gas Monitoring app.'}</p></div>`;
+  ${feedbackCard()}<div class="card"><h2>Help &amp; guides</h2><p class="hint">How to use the app, saving and backups, and background on the site work.</p><div class="row"><a class="btn" href="${HELP_URL}${APPINFO.help}" target="_blank" rel="noopener">How to use ${APP_NAME}</a><a class="btn" href="${HELP_URL}" target="_blank" rel="noopener">All guides</a><a class="btn" href="${HELP_URL}whats-new.html" target="_blank" rel="noopener">What's new</a></div></div><div class="card"><h2>About</h2><p><b>${APP_NAME} v${APP_VERSION}</b></p><p class="hint">${APPINFO.about}</p>${APP_SUMMARY ? `<p class="hint"><b>New in v${APP_VERSION}:</b> ${esc(APP_SUMMARY)}</p>` : ''}</div>`;
 }
 
 // Settings → Storage: how much is used, whether the phone protects it, and tidying up old rounds

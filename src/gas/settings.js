@@ -1,5 +1,10 @@
 // Gas settings: reading pace, beep, the list of gases (add, remove, reorder, presets).
 
+A.gastiming = el => {
+  S.settings.gasTiming = el.dataset.v;
+  save('meta');
+  render();
+};
 A.pace = el => {
   S.settings.pace = el.dataset.v;
   save('meta');
