@@ -116,7 +116,7 @@ function flod(f, r) {
 function tile(f, r, extra) {
   const val = fval(f, r),
     on = S.ui.af === f.id;
-  const shown = f.id === 'gw' && r.dips.gwDry ? 'Dry' : has(val) ? esc(val) : '';
+  const shown = f.id === 'gw' && r.dips.gwDry ? 'NGW' : has(val) ? esc(val) : '';
   return `<button class="tile ${on ? 'on' : ''} ${on && kfresh && has(val) ? 'fresh' : ''} ${badNum(val) ? 'bad' : ''}" data-a="focusf" data-f="${f.id}"><span class="tl">${esc(f.l)} <small>${esc(f.u)}</small></span><span class="tv" data-tv="${f.id}">${shown || '<i>–</i>'}${flod(f, r) ? '<em>LOD</em>' : ''}</span>${extra ? `<span class="tp">${extra}</span>` : ''}</button>`;
 }
 function keypad(fs, k) {
@@ -197,7 +197,7 @@ function vHole(v, bhId) {
   } else if (st.k === 'gas' || st.k === 'flow') {
     body = runStep(v, bhId, r, fs, st.k);
   } else if (st.k === 'dips') {
-    body = `<div class="split"><div class="lhs"><p class="hint" style="margin-top:0">Dip after the gas readings so you don't disturb the gas.</p><div class="tiles t2">${fs.map(f => tile(f, r)).join('')}</div><div class="row" style="margin-top:10px"><button class="btn ${r.dips.gwDry ? 'dark' : ''}" data-a="gwdry">${r.dips.gwDry ? '✓ Dry' : 'Hole is dry'}</button></div>${(ld => (ld ? `<p class="hint">Last dipped (${esc(dstr(ld.v.date))}): GW ${ld.dry ? 'dry' : esc(ld.gw || '–')} m, base ${esc(ld.base || '–')} m</p>` : ''))(lastDip(v, bhId))}${!isNaN(num(b.depth)) ? `<p class="hint">Installed depth ${esc(b.depth)} m${!isNaN(num(b.rzTop)) ? `, response zone ${esc(b.rzTop)}–${esc(b.rzBase || '?')} m` : ''}</p>` : ''}</div><div class="rhs">${keypad(fs, 'dips')}</div></div>`;
+    body = `<div class="split"><div class="lhs"><p class="hint" style="margin-top:0">Dip after the gas readings so you don't disturb the gas.</p><div class="tiles t2">${fs.map(f => tile(f, r)).join('')}</div><div class="row" style="margin-top:10px"><button class="btn ${r.dips.gwDry ? 'dark' : ''}" data-a="gwdry">${r.dips.gwDry ? '✓ NGW' : 'NGW (no groundwater)'}</button></div>${(ld => (ld ? `<p class="hint">Last dipped (${esc(dstr(ld.v.date))}): GW ${ld.dry ? 'NGW' : esc(ld.gw || '–')} m, base ${esc(ld.base || '–')} m</p>` : ''))(lastDip(v, bhId))}${!isNaN(num(b.depth)) ? `<p class="hint">Installed depth ${esc(b.depth)} m${!isNaN(num(b.rzTop)) ? `, response zone ${esc(b.rzTop)}–${esc(b.rzBase || '?')} m` : ''}</p>` : ''}</div><div class="rhs">${keypad(fs, 'dips')}</div></div>`;
   } else {
     const fl = flags(v, v.holes[bhId], b),
       m = missing(v, v.holes[bhId], b);

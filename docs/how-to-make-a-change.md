@@ -1,6 +1,7 @@
 # How to make a change
 
-Step-by-step recipes for the changes that come up most. Read
+Step-by-step recipes for the changes that come up most. (Lessons in BSL Learn: see
+[How to add a lesson](how-to-add-a-lesson.md).) Read
 [How the code fits together](how-the-code-fits-together.md) first: it explains `S`, `A`, `save()` and `render()`,
 which every recipe below uses.
 

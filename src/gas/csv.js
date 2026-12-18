@@ -40,7 +40,7 @@ function exSheet() {
         u('Response zone bottom', 'm'),
         outv(b.rzBase),
         u('GW at previous visit', 'm'),
-        ld ? (ld.dry ? 'Dry' : outv(ld.gw)) : '',
+        ld ? (ld.dry ? 'NGW' : outv(ld.gw)) : '',
       ]);
       if (hasCo(b)) rows.push(['Easting:', outv(b.e), 'Northing:', outv(b.n), 'Level (mAOD):', outv(b.aod)]);
       rows.push(['Time (s)', 'Gas flow (l/hr)', ...G.map(g => u(g.n, g.u)), 'Note']);
@@ -86,7 +86,7 @@ function exSheet() {
       }
       rows.push([
         u('Depth GW', 'm'),
-        r.dips.gwDry ? 'Dry' : outv(r.dips.gw),
+        r.dips.gwDry ? 'NGW' : outv(r.dips.gw),
         u('Depth base', 'm'),
         outv(r.dips.base),
         u('PID peak', 'ppm'),
@@ -212,7 +212,7 @@ function exSummary() {
         sm.n || '',
         sm.missed || '',
         sm.late || '',
-        r.dips.gwDry ? 'Dry' : outv(r.dips.gw),
+        r.dips.gwDry ? 'NGW' : outv(r.dips.gw),
         outv(r.dips.base),
         isNaN(sm.gsvCH4) ? '' : +sm.gsvCH4.toPrecision(3),
         isNaN(sm.gsvCO2) ? '' : +sm.gsvCO2.toPrecision(3),

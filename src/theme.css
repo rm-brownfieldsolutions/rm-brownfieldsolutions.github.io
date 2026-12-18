@@ -1,0 +1,533 @@
+/* ================================================================================================
+   BSL glass theme (1.8.7). Loaded after styles.css and only changes how things look: colours, surfaces,
+   shadows and fonts. Sizes and spacing stay in styles.css, so every screen still fits the way the
+   automatic screen-size checks expect.
+
+   COLOURS  BSL brand from the logo: deep slate #325360, blue #5794af, sky #7dc3e3.
+            One brand blue (--or) for every main action in every app; amber and red only for flags.
+   GLASS    see-through white panels over a soft sky-tinted background. Only the top bar and pop-ups
+            blur what's behind them (blur costs battery when lots of things scroll under it, so lists,
+            cards and keys get the look from colour and a light edge instead).
+   TYPE     the phone's own font (San Francisco on iPhone, Roboto on Android, Segoe on Windows): nothing
+            to download, works offline, and digits line up. Text size follows the iPhone's text-size
+            setting: see textScale() in core/navigation.js.
+   ================================================================================================ */
+:root {
+  --brand-deep: #325360;
+  --brand-sky: #7dc3e3;
+  --or: light-dark(#2a72a0, #3a8bbb);
+  --orink: light-dark(#21566f, #8fcbe9);
+  --bg: light-dark(#f7fafb, #0d171b);
+  --ink: light-dark(#10222a, #e8f1f4);
+  --mut: light-dark(#53656d, #9fb3bb);
+  --line: light-dark(rgb(50 83 96/0.16), rgb(160 210 230/0.14));
+  --panel: light-dark(rgb(50 83 96/0.06), rgb(255 255 255/0.05));
+  /* surfaces */
+  --sf: light-dark(rgb(255 255 255/0.74), rgb(255 255 255/0.055));
+  --sf2: light-dark(rgb(255 255 255/0.9), rgb(255 255 255/0.09));
+  --edge: light-dark(rgb(255 255 255/0.95), rgb(255 255 255/0.07));
+  --sh: light-dark(rgb(16 40 50/0.07), rgb(0 0 0/0.35));
+  --shadow: 0 1px 2px var(--sh);
+  --shadow-lg: 0 1px 2px var(--sh), 0 6px 18px -10px var(--sh);
+  --sel: light-dark(#325360, #d9ecf3);
+  --selink: light-dark(#ffffff, #0d171b);
+  --font:
+    -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* background: a soft sky glow at the top fading into the page colour. Painted once on the page, no
+   fixed attachment (that re-paints on every scroll on iPhones). */
+html {
+  background: var(--bg);
+  overscroll-behavior-x: none; /* sideways swipes belong to the app, not the browser's back gesture */
+}
+body {
+  font-family: var(--font);
+  background:
+    radial-gradient(
+      120% 60% at 0% 0%,
+      light-dark(rgb(125 195 227/0.32), rgb(87 148 175/0.18)),
+      transparent 70%
+    ),
+    radial-gradient(
+      90% 50% at 100% 10%,
+      light-dark(rgb(87 148 175/0.16), rgb(50 83 96/0.28)),
+      transparent 70%
+    ),
+    var(--bg);
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'tnum' 0;
+}
+h1,
+h2,
+h3 {
+  font-stretch: normal;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+}
+h1 {
+  letter-spacing: -0.025em;
+}
+.tile .tv,
+.cstrip .ct,
+.hc .hn,
+.prog b,
+.top .brand,
+.clock .t {
+  font-stretch: normal;
+}
+.tile .tv,
+.cstrip .ct,
+.clock .t {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ---- top bar: deep brand glass */
+.top {
+  background: light-dark(rgb(37 66 78/0.9), rgb(13 30 37/0.78));
+  color: #fff;
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid rgb(255 255 255/0.1);
+  box-shadow: 0 1px 0 rgb(0 0 0/0.04);
+}
+.top .brand {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.top .ic,
+.hole-top .ic {
+  border-color: rgb(255 255 255/0.28) !important;
+}
+
+/* ---- surfaces */
+.card,
+.sec,
+.list,
+.startbox,
+.nmcard {
+  background: var(--sf);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 var(--edge),
+    var(--shadow-lg);
+}
+.sec > header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.li {
+  background: transparent;
+  border-top-color: var(--line);
+}
+.li:hover {
+  background: var(--panel);
+}
+.li:active {
+  background: light-dark(rgb(50 83 96/0.1), rgb(255 255 255/0.08));
+}
+.empty {
+  border-color: var(--line) !important;
+  background: var(--panel);
+}
+
+/* ---- buttons */
+.btn {
+  border: 1px solid var(--line);
+  background: var(--sf2);
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px 0 var(--edge),
+    var(--shadow);
+  font-weight: 650;
+  transition:
+    transform 0.08s ease,
+    background-color 0.15s ease;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn.pri {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--or) 82%, #fff), var(--or));
+  border-color: color-mix(in srgb, var(--or) 80%, #000);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255/0.28),
+    0 1px 2px rgb(16 40 50/0.18),
+    0 4px 12px -4px color-mix(in srgb, var(--or) 60%, transparent);
+}
+.btn.dark {
+  background: var(--sel);
+  border-color: var(--sel);
+  color: var(--selink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255/0.14);
+}
+.btn.warn {
+  border-color: color-mix(in srgb, var(--red) 55%, transparent);
+  color: var(--red);
+  background: color-mix(in srgb, var(--redbg) 60%, var(--sf2));
+}
+.btn[disabled] {
+  opacity: 0.45;
+}
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.chip:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--or) 55%, transparent);
+}
+
+/* ---- chips: frosted, the chosen one solid brand */
+.chip {
+  border: 1px solid var(--line);
+  background: var(--sf2);
+  box-shadow: inset 0 1px 0 var(--edge);
+}
+.chip.on {
+  background: var(--sel);
+  border-color: var(--sel);
+  color: var(--selink);
+  box-shadow: none;
+}
+
+/* ---- typed boxes */
+input,
+select,
+textarea {
+  background: var(--sf2) !important;
+  border-color: light-dark(rgb(50 83 96/0.24), rgb(160 210 230/0.2)) !important;
+  color: var(--ink);
+  font-family: var(--font);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--or) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--or) 22%, transparent);
+  outline: none;
+}
+input.bad {
+  border-color: var(--red) !important;
+  background: var(--redbg) !important;
+}
+
+/* ---- hole screen: step pills, value tiles, keypad, run clock */
+.pill {
+  border-color: var(--line);
+  background: var(--sf2);
+  box-shadow: inset 0 1px 0 var(--edge);
+}
+.pill.cur {
+  background: var(--sel);
+  border-color: var(--sel);
+  color: var(--selink);
+}
+.pill.cur .pn {
+  background: var(--selink);
+  color: var(--sel);
+}
+.tile,
+.hc {
+  border-color: var(--line);
+  background: var(--sf);
+  box-shadow:
+    inset 0 1px 0 var(--edge),
+    var(--shadow);
+}
+.tile.on {
+  border-color: var(--or);
+  background: var(--sf2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--or) 24%, transparent);
+}
+.tile.bad,
+.hc.bad {
+  background: color-mix(in srgb, var(--redbg) 80%, transparent);
+}
+.hc.done {
+  background: color-mix(in srgb, var(--okbg) 85%, transparent);
+  border-color: color-mix(in srgb, var(--okln) 70%, transparent);
+}
+.tile .tv i {
+  color: color-mix(in srgb, var(--mut) 45%, transparent);
+}
+.kp button {
+  border-color: var(--line);
+  background: var(--sf2);
+  box-shadow:
+    inset 0 1px 0 var(--edge),
+    var(--shadow);
+  font-weight: 600;
+}
+.kp .fn {
+  background: var(--panel);
+  box-shadow: none;
+}
+.kp button:active {
+  background: light-dark(rgb(50 83 96/0.14), rgb(255 255 255/0.14));
+}
+.kp .go {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--or) 82%, #fff), var(--or));
+  border-color: color-mix(in srgb, var(--or) 80%, #000);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255/0.28);
+}
+.kp .go.nx {
+  background: var(--sel);
+  border-color: var(--sel);
+  color: var(--selink);
+}
+.cstrip {
+  background: linear-gradient(135deg, #2b4a56, #1d343d);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255/0.12),
+    var(--shadow-lg);
+}
+.cstrip .btn {
+  border-color: rgb(255 255 255/0.3);
+  background: rgb(255 255 255/0.08);
+  color: #fff;
+  box-shadow: none;
+}
+.cstrip .btn.dark {
+  background: var(--brand-sky);
+  border-color: var(--brand-sky);
+  color: #0d2730;
+}
+.cstrip.due {
+  box-shadow:
+    inset 0 0 0 3px var(--brand-sky),
+    var(--shadow-lg);
+}
+.cstrip.paused {
+  background: linear-gradient(135deg, #5d6c72, #48565c);
+}
+.navbar {
+  background: light-dark(rgb(247 250 251/0.82), rgb(13 23 27/0.8));
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+  border-top: 1px solid var(--line) !important;
+}
+.num {
+  background: var(--sel);
+  color: var(--selink);
+}
+.prog .pbar {
+  background: var(--panel);
+  box-shadow: inset 0 1px 2px rgb(16 40 50/0.08);
+}
+
+/* ---- pop-ups, bottom sheet, toast */
+.ov {
+  background: light-dark(rgb(16 34 42/0.34), rgb(0 0 0/0.55));
+}
+.dlg,
+.sheet {
+  background: light-dark(rgb(250 252 253/0.9), rgb(22 36 42/0.9));
+  -webkit-backdrop-filter: saturate(170%) blur(22px);
+  backdrop-filter: saturate(170%) blur(22px);
+  border: 1px solid var(--edge);
+  box-shadow:
+    0 1px 0 rgb(255 255 255/0.4) inset,
+    0 24px 60px -20px rgb(10 30 40/0.45);
+}
+.toast {
+  background: light-dark(rgb(16 34 42/0.88), rgb(232 241 244/0.92));
+  color: light-dark(#fff, #10222a);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px -10px rgb(10 30 40/0.5);
+  font-weight: 600;
+}
+
+/* ---- tags and flags: softer fills, same colours */
+.tag {
+  border-radius: 999px;
+}
+.flag {
+  border-radius: 12px;
+}
+
+/* ---- tables */
+th {
+  background: var(--panel);
+}
+
+/* ---- motion (1.8.8): only transform and opacity move, which phones draw without redoing the page */
+:root {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --glow: light-dark(rgb(42 114 160/0.45), rgb(125 195 227/0.5));
+}
+@keyframes in-fwd {
+  from {
+    transform: translateX(22px);
+    opacity: 0.35;
+  }
+}
+@keyframes in-back {
+  from {
+    transform: translateX(-22px);
+    opacity: 0.35;
+  }
+}
+@keyframes in-up {
+  from {
+    transform: translateY(8px);
+    opacity: 0.5;
+  }
+}
+@keyframes in-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(14px) scale(0.97);
+    opacity: 0;
+  }
+}
+@keyframes toast-in {
+  from {
+    transform: translate(-50%, -14px) scale(0.96);
+    opacity: 0;
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.95;
+  }
+}
+.in-fwd {
+  animation: in-fwd 0.26s var(--ease);
+}
+.in-back {
+  animation: in-back 0.26s var(--ease);
+}
+.in-up {
+  animation: in-up 0.22s var(--ease);
+}
+.in-l {
+  animation: in-fwd 0.22s var(--ease);
+}
+.in-r {
+  animation: in-back 0.22s var(--ease);
+}
+.in-sheet {
+  animation: in-sheet 0.3s var(--ease);
+}
+.ov:not(.shv) {
+  animation: fade 0.16s ease-out;
+}
+.dlg {
+  animation: rise 0.26s var(--ease);
+}
+.toast {
+  animation: toast-in 0.26s var(--ease);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+  cursor: pointer;
+}
+.toast.out {
+  opacity: 0;
+  transform: translate(-50%, -10px) scale(0.97);
+}
+
+/* pressing: buttons sink a touch and light up; the light fades out after you let go */
+.btn,
+.chip,
+.pill,
+.li,
+.hc,
+.tile,
+.kp button {
+  transition:
+    transform 0.12s var(--ease),
+    box-shadow 0.35s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.2s ease;
+}
+.btn:active,
+.chip:active,
+.pill:active,
+.hc:active,
+.tile:active {
+  transform: scale(0.97);
+  transition-duration: 0.05s;
+}
+.li:active {
+  transition-duration: 0.05s;
+}
+.kp button:active {
+  transform: scale(0.95);
+  box-shadow:
+    0 0 0 3px var(--glow),
+    0 0 22px var(--glow);
+  transition-duration: 0.04s;
+}
+.btn.pri:active,
+.kp .go:active {
+  filter: brightness(1.08);
+}
+
+/* the box being typed into glows gently, so your eye finds it straight away */
+.tile.on {
+  position: relative;
+}
+.tile.on::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 16px;
+  box-shadow: 0 0 18px 2px var(--glow);
+  opacity: 0.55;
+  animation: breathe 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+/* a reading that's due now pulses, so it's noticed at arm's length */
+.cstrip.due::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 22px rgb(125 195 227/0.55);
+  opacity: 0.4;
+  animation: breathe 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* phones that ask for less motion or less see-through: solid surfaces, no blur */
+@media (prefers-reduced-transparency: reduce) {
+  .top,
+  .navbar,
+  .dlg,
+  .sheet,
+  .toast {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .dlg,
+  .sheet {
+    background: var(--bg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

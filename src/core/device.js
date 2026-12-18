@@ -48,9 +48,26 @@ function unwake() {
   } catch (e) {}
   wl = null;
 }
+// iPhones have no vibrate() for web pages, but Safari (iOS 18 and later) gives a light tap of the haptic
+// engine when an on/off switch is flipped. So on iPhone, buzz() flips a hidden switch. Nothing is saved.
+let hapticSw = null;
 function buzz() {
   if (S.settings.tapBuzz === false) return;
   try {
-    if (navigator.vibrate) navigator.vibrate(12);
+    if (navigator.vibrate) return void navigator.vibrate(12);
+    if (
+      !/iP(hone|ad|od)/.test(navigator.userAgent) &&
+      !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))
+    )
+      return;
+    if (!hapticSw) {
+      hapticSw = document.createElement('label');
+      hapticSw.setAttribute('aria-hidden', 'true');
+      hapticSw.style.cssText =
+        'position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0';
+      hapticSw.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+      document.body.appendChild(hapticSw);
+    }
+    hapticSw.click();
   } catch (e) {}
 }

@@ -14,6 +14,7 @@ opened straight from a phone's Downloads too. build.py makes it by joining:
     src/core/*.js          shared by both apps (saving, sites, exports, ...)
     src/gas/*.js           Gas Monitoring only
     src/dips/*.js          GW Monitoring only
+    learn/                 BSL Learn (protocol lessons): copied as it is, unlisted
     templates/CMR21.xlsx   (Gas only) prepared by tools/cmr21_template.py
 
 The version number lives in the file VERSION.
@@ -30,7 +31,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from cmr21_template import cmr21_parts  # noqa: E402
 
 # Order matters only in that config.js comes first and boot.js last.
-CORE = ['config', 'storage', 'cloud', 'helpers', 'device', 'rounds', 'navigation', 'home', 'site',
+CORE = ['config', 'storage', 'cloud', 'helpers', 'device', 'rounds', 'navigation', 'motion', 'home', 'site',
         'feedback', 'settings', 'export-page', 'exports', 'events']
 
 APPS = [
@@ -89,7 +90,7 @@ def make_app(app, host='null', head='', tail=''):
     script = '\n'.join(js)
     assert '</script' not in script.lower(), 'a source file contains </script>'
     icon = icon_uri(app['icon'])
-    styles = (SRC / 'styles.css').read_text(encoding='utf-8') + f':root{{--appic:url("{icon}")}}\n'
+    styles = (SRC / 'styles.css').read_text(encoding='utf-8') + (SRC / 'theme.css').read_text(encoding='utf-8') + f':root{{--appic:url("{icon}")}}\n'
     template = ''
     if app['excel']:
         parts = cmr21_parts(ROOT / 'templates' / 'CMR21.xlsx')
@@ -158,12 +159,12 @@ def build():
         (d / 'releases' / fname).write_text(make_app(app), encoding='utf-8')  # plain offline copy
         for kind in ('icon-192', 'icon-512', 'maskable-512', 'apple-touch-icon'):
             shutil.copy(ROOT / 'icons' / f"{app['icon']}-{kind}.png", d / 'icons' / f'{kind}.png')
-        page = make_app(app, head=WEB_HEAD % app['colour'], tail=WEB_TAIL)
+        page = make_app(app, head=WEB_HEAD % '#25424e', tail=WEB_TAIL)
         (d / 'index.html').write_text(page, encoding='utf-8')
         (d / 'sw.js').write_text(SW % {'name': app['name'], 'folder': app['folder'], 'ver': ver})
         (d / 'manifest.webmanifest').write_text(json.dumps({
             'name': app['name'], 'short_name': app['name'], 'id': './', 'start_url': './', 'scope': './',
-            'display': 'standalone', 'background_color': '#ffffff', 'theme_color': app['colour'],
+            'display': 'standalone', 'background_color': '#f7fafb', 'theme_color': '#25424e',
             'description': app['desc'],
             'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
                       {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
@@ -183,6 +184,13 @@ def build():
     (OUT / 'guide' / 'roadmap.html').write_text(roadmap(), encoding='utf-8')
     pages = ['./', './index.html', './favicon.png'] + [f'./guide/{p.name}' for p in sorted((ROOT / 'guide').iterdir())]
     (OUT / 'sw.js').write_text(HOME_SW % {'ver': ver, 'files': json.dumps(pages)})
+    # BSL Learn (protocol lessons): unlisted, reached by direct link only (nothing links to it), with its own
+    # small service worker so it opens with no signal once visited
+    shutil.copytree(ROOT / 'learn', OUT / 'learn')
+    files = ['./'] + [f'./{f.relative_to(ROOT / "learn").as_posix()}' for f in sorted((ROOT / 'learn').rglob('*')) if f.is_file()]
+    (OUT / 'learn' / 'sw.js').write_text(SW.replace("'./manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'", '')
+                                       .replace("const FILES = ['./', './index.html', ];", f'const FILES = {json.dumps(files)};')
+                                       % {'name': 'BSL Learn', 'folder': 'learn', 'ver': ver})
     print(f'built site/ - ' + ', '.join(a['name'] for a in APPS) + f' v{ver}')
 
 

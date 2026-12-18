@@ -9,7 +9,7 @@ Versions look like **2.1.1**: major . minor . patch.
 
 - **Major** (1 → 2 → 3): a headstone is reached. It changes only when *who* uses the apps, *who* looks after them,
   or *how data moves* changes. The amount of new code doesn't decide it.
-- **Minor** (2.0 → 2.1): something new, without changing how people work. Example: reminders for soak readings.
+- **Minor** (2.0 → 2.1): something new, without changing how people work. Example: a reminder when a gas reading is due.
 - **Patch** (2.1 → 2.1.1): fixes and tidying only, nothing new to learn. Example: an export button that did
   nothing on small phones now works.
 
@@ -46,11 +46,8 @@ Get everything ready for real people to use the apps. Fixes and finishing touche
 - [x] This roadmap on GitHub and the website (1.8.1)
 - [x] First green tick on GitHub: the automatic checks passing there, not only here (1.8.4)
 - [ ] Feedback emails go to a set address
-- [x] Soak readings follow the company schedule (TP04), with a reminder when one is due (1.8.2)
-- [~] Soak app and Excel follow TP04: datum bar, top and bottom sizes, water used, timed notes (1.8.2, 1.8.3);
-  check against the company format
 - [x] Gas app follows TP01: reading times, steady after 3, start and finish ambient, water in the tubing (1.8.3)
-- [ ] iPhone checked: works, or clearly marked as not supported yet
+- [~] iPhone checked: works, or clearly marked as not supported yet (first test 1.8.6: ambient filled in, smoother typing)
 - [ ] **Everything needed is inside the apps:** short help on each screen, and a practice site to rehearse on
 - [ ] Practice runs: every app taken through a full job on the practice site, start to export, by the author
 - [ ] Demo video recorded
@@ -58,14 +55,12 @@ Get everything ready for real people to use the apps. Fixes and finishing touche
 ### 1.9 – Field trial
 A few colleagues use the apps on real jobs. Problems they report come back as 1.9.1, 1.9.2 ... (fixes only).
 
-The trial ends when the list below is covered, not after a set number of weeks: some jobs (soak tests, long
-monitoring programmes) only come up now and then. Practice runs on the practice site fill the gaps between real
+The trial ends when the list below is covered, not after a set number of weeks: some jobs (long monitoring
+programmes) only come up now and then. Practice runs on the practice site fill the gaps between real
 jobs, and the automatic tests keep covering every change.
 
 - [ ] Gas: at least 3 real rounds, including one with no signal, and the CMR 21 used in a report
 - [ ] GW: at least 3 real dips rounds, CSV used in the monitoring sheet
-- [ ] Soak: at least 2 real tests (3 fills each), Excel used in a report
-- [ ] Photos: at least 2 real photoboards issued to a client
 - [ ] A backup restored onto a different phone
 - [ ] Someone other than the author installs and uses an app with only the guides to help
 - [ ] No open problem marked "Can't work"
@@ -75,16 +70,6 @@ jobs, and the automatic tests keep covering every change.
 - [ ] Everything in 1.9 covered
 - [ ] Guides and demo video up to date
 - [ ] Director's go-ahead
-
-## Soakaway tests and site photos
-
-The company uses its existing apps for these: Depthlogger and Evidence Collector, linked from the homepage
-(1.8.5). BSL's own Soakaway Testing and Site Photos stay built and tested, unlinked, in case that changes.
-
-- [ ] Import from Depthlogger and Evidence Collector, so saved work can move across in one go if the company ever
-  switches (needs an example export from each)
-- [ ] Towards 3.0: ask whether those apps can move into the company GitHub organisation alongside these, with an
-  export and import step so nobody's saved work is left behind at the old web address
 
 ## After 2.0 (ideas, not promises)
 

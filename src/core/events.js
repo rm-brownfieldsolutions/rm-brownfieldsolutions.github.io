@@ -117,6 +117,17 @@ document.addEventListener('input', e => {
     save('meta');
   }
 });
+// number boxes in a pop-up that are already filled in (e.g. ambient air): tapping one selects the value,
+// so typing replaces it instead of adding to it
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (el.tagName === 'INPUT' && el.classList.contains('n') && el.closest('.dlg') && el.value)
+    setTimeout(() => {
+      try {
+        el.select();
+      } catch (err) {}
+    }, 0);
+});
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'imp') {

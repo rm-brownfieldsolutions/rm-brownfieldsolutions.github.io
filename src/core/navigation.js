@@ -2,10 +2,12 @@
 // fitting to the screen, and the phone's back button.
 
 function go(ui) {
+  const from = S.ui.v;
   S.ui = ui;
   saveNow();
   render();
   window.scrollTo(0, 0);
+  screenMotion(from);
 }
 function topbar() {
   const u = S.ui,
@@ -117,20 +119,60 @@ function render() {
   if (IS_DIPS) syncSheet();
 }
 const ZOOM = { n: 1, l: 1.15, xl: 1.3 };
+// 'Match phone' (the default): follow the iPhone's own Text Size setting (Settings → Display & Brightness,
+// or the Text Size button in Control Center). Safari gives that size as the -apple-system-body font:
+// 17px is the standard size. Other phones and PCs read as 1 (Normal). Kept between 1x and 1.35x: smaller
+// than 1x would make typed boxes small enough for iPhones to zoom in on them, and above 1.35x the keypad
+// stops fitting.
+let phoneScale = 1;
+function readPhoneText() {
+  let s = 1;
+  try {
+    if (window.CSS && CSS.supports('font', '-apple-system-body') && 'ontouchend' in document) {
+      const p = document.createElement('span');
+      p.style.cssText = 'font:-apple-system-body;position:absolute;visibility:hidden';
+      p.textContent = 'x';
+      document.body.appendChild(p);
+      const px = parseFloat(getComputedStyle(p).fontSize);
+      p.remove();
+      if (px) s = Math.min(1.35, Math.max(1, px / 17));
+    }
+  } catch (e) {}
+  const changed = Math.abs(s - phoneScale) > 0.001;
+  phoneScale = s;
+  return changed;
+}
 function zoomNow() {
-  const want = ZOOM[S.settings.ui] || 1;
+  const k = S.settings.ui || 'auto',
+    want = k === 'auto' ? phoneScale : ZOOM[k] || 1;
   if (want === 1) return 1;
   return Math.max(1, Math.min(want, window.innerWidth / 330, window.innerHeight / 620));
 }
+// the text size can be changed in Control Center while the app is in the background: check on return
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && readPhoneText() && (S.settings.ui || 'auto') === 'auto') {
+    setAppH();
+    render();
+  }
+});
 function applyZoom() {
   const z = zoomNow();
   document.documentElement.style.zoom = z === 1 ? '' : z.toFixed(3);
 }
+let appH = '';
 function setAppH() {
   applyZoom();
+  // While the phone keyboard is up for a typed box, keep the page height as it was. On iPhones the keyboard
+  // and its word-suggestion bar change the visible height as you type; resizing the whole page each time made
+  // the screen jump about and typing lag. The height catches up when the keyboard closes (focusout below).
+  if (typing() && appH) return;
   const z = zoomNow(),
-    h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-  if (h) document.documentElement.style.setProperty('--app-h', Math.floor(h / z) + 'px');
+    h = (window.visualViewport && window.visualViewport.height) || window.innerHeight,
+    px = h ? Math.floor(h / z) + 'px' : '';
+  if (px && px !== appH) {
+    appH = px;
+    document.documentElement.style.setProperty('--app-h', px);
+  }
 }
 function fitStage() {
   // shrink the keypad (then the gas boxes) until the whole step fits the visible screen
@@ -172,6 +214,7 @@ function onResize() {
   fitT = setTimeout(fitStage, 120);
 }
 window.addEventListener('resize', onResize);
+document.addEventListener('focusout', () => setTimeout(() => !typing() && onResize(), 150));
 if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
 // phone back button / back swipe: step back inside the app instead of leaving it
 function appBack() {

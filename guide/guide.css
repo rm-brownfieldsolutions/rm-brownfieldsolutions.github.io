@@ -45,3 +45,20 @@ p.short { background: #eef5f9; border-left: 4px solid #5494af; padding: 6px 10px
 .tick.done { color: #2e8b57; }
 .tick.part { color: #c08a1e; }
 main h3 { margin-top: 18px; }
+
+/* BSL glass look (1.8.7), matching the apps: sky glow behind, see-through panels, brand header.
+   Reading text follows the iPhone's Text Size setting (between 17 and 24 px). */
+@supports (font: -apple-system-body) { html { font: -apple-system-body; } }
+:root { --bg: #f7fafb; --ink: #10222a; --mut: #53656d; --line: rgb(50 83 96/.16); --panel: rgb(50 83 96/.06);
+  --sf: rgb(255 255 255/.74); --edge: rgb(255 255 255/.95); --sh: rgb(16 40 50/.07); --gw: #2a72a0; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d171b; --ink: #e8f1f4; --mut: #9fb3bb; --line: rgb(160 210 230/.14);
+  --panel: rgb(255 255 255/.05); --sf: rgb(255 255 255/.055); --edge: rgb(255 255 255/.07); --sh: rgb(0 0 0/.35); --gw: #8fcbe9; } }
+html { background: var(--bg); }
+body { font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: max(17px, min(1rem, 24px)); -webkit-font-smoothing: antialiased; background-repeat: no-repeat;
+  background: radial-gradient(120% 50% at 0% 0%, rgb(125 195 227/.28), transparent 70%), var(--bg); }
+header { background: linear-gradient(135deg, #325360, #2a5f7a); }
+h1, h2, h3 { letter-spacing: -0.015em; }
+.cards a, .tip, .warn, .toc { box-shadow: inset 0 1px 0 var(--edge), 0 1px 2px var(--sh); }
+.cards a { background: var(--sf); border-color: var(--line); }
+table { background: var(--sf); }

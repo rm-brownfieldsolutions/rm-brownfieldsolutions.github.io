@@ -2,7 +2,7 @@
 // notes, 'logged by other', undo, and starting a dips round.
 
 const dDone = r => !!r && (r.other || r.saved);
-const dGwTxt = d => (d.dry ? 'Dry' : has(d.gw) ? d.gw + ' m' : '–');
+const dGwTxt = d => (d.dry ? 'NGW' : has(d.gw) ? d.gw + ' m' : '–');
 function dProblems(d, b, v) {
   const out = [];
   if (!d) return out;
@@ -64,6 +64,26 @@ function vDips(v) {
 let ddraft = null,
   daf = 'gw',
   dfresh = true;
+// gestures on the dips sheet: pull it down to close, swipe sideways for the next / previous hole
+if (IS_DIPS) {
+  SWIPE.down = () => S.ui.bh && dClose();
+  SWIPE.drag = t => (S.ui.bh && t.closest('.sheet')) || null;
+  SWIPE.side = (dir, t) => {
+    if (!S.ui.bh || !t.closest('.sheet') || !ddraft) return false;
+    const v = visit(S.ui.visit),
+      r = v.holes[S.ui.bh] || {};
+    if (ddraft.gw !== (r.gw || '') || ddraft.base !== (r.base || '') || ddraft.dry !== !!r.dry) {
+      toast('Save this hole first (or Clear), then swipe to the next');
+      return false;
+    }
+    const hs = holesOf(site(v.siteId)),
+      i = hs.findIndex(b => b.id === S.ui.bh) + dir;
+    if (i < 0 || i >= hs.length) return false;
+    dOpen(hs[i].id);
+    animIn(document.querySelector('.sheet'), dir > 0 ? 'in-l' : 'in-r');
+    return true;
+  };
+}
 function dOpen(id) {
   const v = visit(S.ui.visit),
     r = v.holes[id] || {};
@@ -104,7 +124,7 @@ function renderSheet() {
   }
   const p = lastDip(v, b.id);
   const dtile = (k, l) => {
-    const val = k === 'gw' && ddraft.dry ? 'Dry' : has(ddraft[k]) ? esc(ddraft[k]) : '<i>–</i>';
+    const val = k === 'gw' && ddraft.dry ? 'NGW' : has(ddraft[k]) ? esc(ddraft[k]) : '<i>–</i>';
     const pv = p ? (k === 'gw' ? dGwTxt(p) : has(p.base) ? p.base + ' m' : '–') : '';
     return `<button class="tile ${daf === k ? 'on' : ''} ${badNum(ddraft[k]) ? 'bad' : ''}" data-a="dtf" data-k="${k}"><span class="tl">${l} <small>m</small></span><span class="tv">${val}</span>${p ? `<span class="tp">last time ${esc(pv)}</span>` : ''}</button>`;
   };
@@ -122,7 +142,7 @@ function renderSheet() {
   ${dProblems(ddraft, b, v)
     .map(x => `<div class="flag ${x[0]}">${esc(x[1])}</div>`)
     .join('')}
-  <div class="kp">${key(7, 7)}${key(8, 8)}${key(9, 9)}${key('bs', '⌫', 'fn')}${key(4, 4)}${key(5, 5)}${key(6, 6)}${key('clr', 'Clear', 'fn sm')}${key(1, 1)}${key(2, 2)}${key(3, 3)}<button class="fn sm dry ${ddraft.dry ? 'on' : ''}" data-a="dkp" data-k="dry" ${daf === 'gw' ? '' : 'disabled'}>Dry</button>${key('.', '.')}${key(0, 0)}${key('next', daf === 'gw' ? 'Next: base ›' : 'Save ✓', daf === 'gw' ? 'go nx' : 'go sv')}</div>
+  <div class="kp">${key(7, 7)}${key(8, 8)}${key(9, 9)}${key('bs', '⌫', 'fn')}${key(4, 4)}${key(5, 5)}${key(6, 6)}${key('clr', 'Clear', 'fn sm')}${key(1, 1)}${key(2, 2)}${key(3, 3)}<button class="fn sm dry ${ddraft.dry ? 'on' : ''}" data-a="dkp" data-k="dry" ${daf === 'gw' ? '' : 'disabled'}>NGW</button>${key('.', '.')}${key(0, 0)}${key('next', daf === 'gw' ? 'Next: base ›' : 'Save ✓', daf === 'gw' ? 'go nx' : 'go sv')}</div>
   <div class="dacts"><button class="btn" data-a="dother">${r.other ? 'Change who' : 'Logged by other'}</button>${dDone(r) ? `<button class="btn warn" data-a="dundo">Mark not done</button>` : `<button class="btn" data-a="dclose">Cancel</button>`}</div>
   </div></div>`;
   const n = o.querySelector('.sheet');
@@ -163,7 +183,10 @@ A.dflt = el => {
   saveNow();
   render();
 };
-A.dhole = el => dOpen(el.dataset.id);
+A.dhole = el => {
+  dOpen(el.dataset.id);
+  animIn(document.querySelector('.sheet'), 'in-sheet');
+};
 A.dclose = () => dClose();
 A.dovclose = (el, e) => {
   if (e && e.target === el) dClose();

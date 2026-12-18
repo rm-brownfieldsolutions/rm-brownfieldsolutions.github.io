@@ -4,18 +4,19 @@ function vSettings() {
   const st = S.settings;
   return `<h1>Settings</h1>
   <div class="card"><h2>Display</h2><p style="font-weight:600;margin:10px 0 6px">Text and button size</p><div class="chips">${[
+    ['auto', 'Match phone'],
     ['n', 'Normal'],
     ['l', 'Large'],
     ['xl', 'Extra large'],
   ]
     .map(
       ([k, l]) =>
-        `<button class="chip ${(st.ui || 'n') === k ? 'on' : ''}" data-a="uisize" data-v="${k}">${l}</button>`,
+        `<button class="chip ${(st.ui || 'auto') === k ? 'on' : ''}" data-a="uisize" data-v="${k}">${l}</button>`,
     )
     .join(
       '',
-    )}</div><p class="hint">Bigger is easier with gloves or in the rain. On small phones it grows as far as the screens still fit.</p>
-  <p style="font-weight:600;margin:14px 0 6px">Buzz on each key press</p><div class="chips"><button class="chip ${st.tapBuzz !== false ? 'on' : ''}" data-a="tapbuzz" data-v="1">On</button><button class="chip ${st.tapBuzz === false ? 'on' : ''}" data-a="tapbuzz" data-v="0">Off</button></div><p class="hint">A short vibration so you can feel each tap (Android).</p></div>
+    )}</div><p class="hint">Match phone follows your iPhone's Text Size (Settings → Display &amp; Brightness, or the Text Size button in Control Center). Bigger is easier with gloves or in the rain. On small phones it grows as far as the screens still fit.</p>
+  <p style="font-weight:600;margin:14px 0 6px">Buzz on each key press</p><div class="chips"><button class="chip ${st.tapBuzz !== false ? 'on' : ''}" data-a="tapbuzz" data-v="1">On</button><button class="chip ${st.tapBuzz === false ? 'on' : ''}" data-a="tapbuzz" data-v="0">Off</button></div><p class="hint">A short vibration so you can feel each tap (Android, and iPhones on iOS 18 or later).</p></div>
   ${
     IS_GAS
       ? `<div class="card"><h2>Gas run</h2><div class="grid" style="margin-top:10px"><label class="f">Reading interval <small>seconds</small><input id="st-int" class="n" inputmode="numeric" data-st="interval" value="${st.interval}"></label><label class="f">Target duration <small>seconds</small><input id="st-tg" class="n" inputmode="numeric" data-st="target" value="${st.target}"></label></div>

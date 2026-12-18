@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BSL Field Apps</title>
-<meta name="theme-color" content="#436eab">
+<meta name="theme-color" content="#325360">
 <link rel="icon" href="favicon.png">
 <style>
 :root{color-scheme:light dark;--bg:#ffffff;--ink:#16191c;--mut:#5b636b;--line:#d5d9dd;--panel:#f3f4f5;--brand:#436eab;--ok:#17703a;--okbg:#e2f5e8}
@@ -39,6 +39,20 @@ summary{font-weight:600;cursor:pointer;font-size:18px}
 details ol{padding-left:20px;margin:10px 0 0}
 details li{margin-bottom:6px}
 footer{padding:4px 18px 30px;color:var(--mut);font-size:14px}
+/* BSL glass look (1.8.7), matching the apps. Reading text follows the iPhone's Text Size setting. */
+@supports (font:-apple-system-body){html{font:-apple-system-body}}
+:root{--bg:#f7fafb;--ink:#10222a;--mut:#53656d;--line:rgb(50 83 96/.16);--panel:rgb(50 83 96/.06);--sf:rgb(255 255 255/.74);--edge:rgb(255 255 255/.95);--sh:rgb(16 40 50/.07);--brand:#2a72a0}
+@media(prefers-color-scheme:dark){:root{--bg:#0d171b;--ink:#e8f1f4;--mut:#9fb3bb;--line:rgb(160 210 230/.14);--panel:rgb(255 255 255/.05);--sf:rgb(255 255 255/.055);--edge:rgb(255 255 255/.07);--sh:rgb(0 0 0/.35)}}
+html{background:var(--bg)}
+body{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:max(17px,min(1rem,24px));-webkit-font-smoothing:antialiased;background:radial-gradient(120% 50% at 0% 0%,rgb(125 195 227/.3),transparent 70%),radial-gradient(90% 40% at 100% 0%,rgb(87 148 175/.16),transparent 70%),var(--bg);background-repeat:no-repeat}
+header{background:linear-gradient(135deg,#325360,#2a5f7a)}
+header h1{letter-spacing:-.02em}
+.card{background:var(--sf);border-color:var(--line);border-radius:16px;box-shadow:inset 0 1px 0 var(--edge),0 1px 2px var(--sh),0 6px 18px -10px var(--sh)}
+.card.soon{background:var(--panel);box-shadow:none}
+a.go{border-radius:12px;box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 1px 2px rgb(16 40 50/.18)}
+.card.gas a.go{background:linear-gradient(180deg,#d8693a,#c8501e)}.card.gw a.go{background:linear-gradient(180deg,#3a7fc4,#1d63b0)}
+.card.soak a.go{background:linear-gradient(180deg,#8f68c2,#7a4fb0)}.card.photo a.go{background:linear-gradient(180deg,#43a26c,#2e8b57)}
+a.help,details{background:var(--sf);border-color:var(--line);box-shadow:inset 0 1px 0 var(--edge),0 1px 2px var(--sh)}
 </style>
 </head>
 <body>

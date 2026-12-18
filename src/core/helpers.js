@@ -50,14 +50,15 @@ function toast(m, ms) {
   if (!m) return;
   const t = document.createElement('div');
   t.className = 'toast';
+  t.setAttribute('role', 'status');
   t.textContent = m;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), ms || 2600);
+  setTimeout(() => dismissToast(t), ms || 2600);
 }
 
 // modal that returns a promise
 let dlgClose = null;
-function ask(title, body, buttons) {
+function ask(title, body, buttons, opts = {}) {
   return new Promise(res => {
     const o = document.getElementById('ovl');
     dlgClose = () => {
@@ -87,7 +88,8 @@ function ask(title, body, buttons) {
           ch.classList.add('on');
         }),
     );
-    const f = o.querySelector('[data-m]');
+    // opts.noFocus: the boxes are already filled in, so don't pop the keyboard up over the Save button
+    const f = !opts.noFocus && o.querySelector('[data-m]');
     if (f) f.focus();
   });
 }

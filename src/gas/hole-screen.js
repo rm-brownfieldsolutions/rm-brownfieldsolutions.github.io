@@ -84,6 +84,18 @@ A.step = el => {
   const sg = document.querySelector('.stage');
   if (sg) sg.scrollTop = 0;
 };
+// swipe left / right on a hole screen = next / previous step (the same as tapping the step above)
+if (IS_GAS) {
+  SWIPE.drag = t => (S.ui.v === 'hole' && t.closest('.stage')) || null;
+  SWIPE.side = (dir, t) => {
+    if (S.ui.v !== 'hole' || !t.closest('.stage') || document.querySelector('.dlg')) return false;
+    const i = stepIdx() + dir;
+    if (i < 0 || i >= STEPS.length) return false;
+    A.step({ dataset: { i } });
+    animIn(document.querySelector('.stage'), dir > 0 ? 'in-fwd' : 'in-back');
+    return true;
+  };
+}
 A.focusf = el => {
   S.ui.af = el.dataset.f;
   kfresh = true;
@@ -145,7 +157,7 @@ function paintTile(f, r) {
   b.classList.toggle('bad', badNum(val));
   const tv = b.querySelector('.tv');
   tv.innerHTML =
-    (f.id === 'gw' && r.dips.gwDry ? 'Dry' : has(val) ? esc(val) : '<i>–</i>') +
+    (f.id === 'gw' && r.dips.gwDry ? 'NGW' : has(val) ? esc(val) : '<i>–</i>') +
     (flod(f, r) ? '<em>LOD</em>' : '');
 }
 function moveField(c, fs, i, sk) {

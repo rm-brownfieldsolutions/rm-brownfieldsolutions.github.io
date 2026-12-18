@@ -3,6 +3,55 @@
 All four apps share one source and one version number. Each version starts with a one-line **In short** (the
 patch notes: shown in the apps after an update and at the top of the website's What's new page), then the detail. What the numbers mean and where the apps are heading: [ROADMAP.md](ROADMAP.md).
 
+## 1.8.8 – 18 Dec 2026
+In short: The apps move: screens slide, swipes work, keys light up, and the box you're typing in glows.
+
+- **Swipes.** Gas: swipe left or right on a hole screen to go to the next or previous step. GW: swipe sideways on
+  the dips sheet for the next or previous hole (once the current one is saved), and pull the sheet down to close
+  it. Installed on a phone, swipe in from the left edge to go back, like other iPhone apps. Swipes never start on
+  the keypad or in a typed box, so they can't get in the way of entering a reading.
+- **Movement with a meaning.** Going deeper (site → round → hole) slides in from the right, going back slides in
+  from the left. Pop-ups rise in, the dips sheet slides up, messages glide in at the top and can be tapped away.
+- **Tap feel.** Buttons sink slightly when pressed. Keypad keys light up in BSL blue as you press them, so you can
+  see each press with gloves on. The box you're typing into has a soft glow, and a gas reading that's due now
+  pulses.
+- **Ambient air by keypad.** The ambient reading is now small boxes and the app's own keypad, like the hole
+  screens: tap a box, type, Save. No phone keyboard and no scrolling on a normal phone. Pressure is picked first
+  when it's blank; everything else starts filled in with clean air.
+- **Light on the phone.** Only movement (transform and opacity) is animated, which phones draw without redoing the
+  page, and a key press takes about a millisecond even on a slowed-down test phone. Phones set to **Reduce
+  Motion** get no movement at all.
+
+## 1.8.7 – 18 Dec 2026
+In short: A new BSL glass look, the phone's own font, and text that follows your iPhone's text size.
+
+- **New look** in every app, the homepage and the guides: BSL's slate and sky blues from the logo, see-through
+  "glass" panels over a soft sky glow, a frosted top bar and pop-ups, and one brand blue for every main button.
+  Works in light and dark mode. Only the top bar, the bottom buttons and pop-ups blur what's behind them, so
+  scrolling stays smooth and the battery isn't worked harder; phones set to reduce transparency get solid panels.
+- **Fonts:** the apps now use the phone's own font (San Francisco on iPhone, Roboto on Android, Segoe on Windows)
+  instead of downloading one from Google. Nothing to load, the same look with no signal, and nothing sent to
+  Google when an app opens.
+- **Text size:** a new **Match phone** setting (now the default) follows the iPhone's Text Size, including the
+  Text Size button in Control Center, and updates when you come back to the app. It goes up to 1.35x so the keypad
+  still fits. Normal, Large and Extra large are still there. The guides' reading text follows it too.
+
+## 1.8.6 – 17 Dec 2026
+In short: Ambient air comes filled in, typing is smoother on iPhone, and a dry hole is now recorded as NGW.
+
+From the first iPhone test:
+- Gas, ambient air: a new start or finish reading opens filled in with normal clean air (O₂ 20.9, everything else
+  0) and the latest atmospheric pressure on the round, so a normal reading is one tap on **Save**. Tapping a box
+  selects its value, so typing replaces it. A note asks you to check each box against the meter (TP01: record
+  what the meter shows). The keyboard no longer pops up over the boxes when it opens.
+- Typing is smoother, mostly noticed on iPhone: the page no longer resizes each time the keyboard's suggestion bar
+  changes (that made the screen jump about), and saving waits for a pause in typing instead of writing every few
+  keys. Pop-ups on phones sit near the top of the screen so the keyboard doesn't cover them.
+- Gas and GW: **Dry** is now **NGW** (no groundwater) on the screen, the keypad button, the CSV and CMR 21 exports
+  and the guides. The state-of-ground choice "Dry" is unchanged.
+- Roadmap: soakaway and photo items removed. The company uses Depthlogger and Evidence Collector for those, so
+  they're not part of this project's plans.
+
 ## 1.8.5 – 16 Dec 2026
 In short: The homepage's soakaway and photo buttons open the company's existing apps (Depthlogger, Evidence Collector).
 

@@ -3,6 +3,7 @@
 // loading is asynchronous (the large storage answers a moment later), so the rest waits for it
 (async () => {
   await load();
+  readPhoneText();
   setAppH();
   try {
     if (location.hash === '#app') history.replaceState(null, '', location.href.split('#')[0]);

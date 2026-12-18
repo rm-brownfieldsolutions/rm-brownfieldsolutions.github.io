@@ -42,29 +42,109 @@ function ambientCard(v) {
   <p class="hint">Away from vehicles and boreholes, with clean air pumped through. One reading each, no peaks.</p></div>`;
 }
 
+// a new ambient reading starts filled in with normal clean air (O₂ 20.9, the rest 0) and the latest
+// pressure on this round, so a normal reading is one tap: the engineer only changes what differs on the meter
+const AMB_CLEAN = { o2: '20.9' };
+function ambDefault(v) {
+  const vals = {};
+  for (const g of gases()) if (g.k !== 'flow') vals[g.k] = AMB_CLEAN[g.k] ?? '0';
+  vals.pid = '0';
+  const amb = v.amb || {},
+    holes = Object.values(v.holes || {})
+      .filter(r => r.env && has(r.env.atm))
+      .sort((a, b) => (b.start || 0) - (a.start || 0)),
+    atm = (amb.start && amb.start.atm) || (amb.end && amb.end.atm) || (holes[0] ? holes[0].env.atm : '');
+  return { at: now(), vals, atm: atm || '' };
+}
+
+// the ambient pop-up's keypad: which box is chosen, and what each key does to it
+function ambPad(first) {
+  const d = document.querySelector('.dlg');
+  if (!d) return;
+  let cur = null,
+    fresh = true;
+  const tiles = [...d.querySelectorAll('[data-am]')];
+  const pick = m => {
+    cur = m;
+    fresh = true;
+    tiles.forEach(b => b.classList.toggle('on', b.dataset.am === m));
+    d.querySelector('.ambkp').classList.toggle('idle', !m);
+  };
+  const show = b => {
+    const val = b.querySelector('input').value;
+    b.querySelector('.tv').innerHTML = has(val) ? esc(val) : '<i>–</i>';
+  };
+  const press = k => {
+    buzz();
+    const b = tiles.find(x => x.dataset.am === cur);
+    if (k === 'done') return pick(null);
+    if (!b) return;
+    const inp = b.querySelector('input');
+    let v = inp.value;
+    if (k === 'next') {
+      const i = tiles.indexOf(b);
+      return pick(i + 1 < tiles.length ? tiles[i + 1].dataset.am : null);
+    }
+    if (k === 'bs') v = fresh ? '' : v.slice(0, -1);
+    else if (k === 'clr') v = '';
+    else if (k === '.') v = fresh || !v ? '0.' : v.includes('.') ? v : v + '.';
+    else v = fresh ? String(k) : (v === '0' ? '' : v) + k;
+    fresh = false;
+    inp.value = v;
+    show(b);
+  };
+  tiles.forEach(b => (b.onclick = () => pick(b.dataset.am)));
+  d.querySelectorAll('[data-ak]').forEach(b => (b.onclick = () => press(b.dataset.ak)));
+  // on a PC: type digits straight in
+  d.addEventListener('keydown', e => {
+    if (e.target.type === 'time' || !cur) return;
+    const k = /^[0-9.]$/.test(e.key)
+      ? e.key
+      : { Backspace: 'bs', Delete: 'clr', Tab: 'next', ',': '.' }[e.key];
+    if (k) {
+      e.preventDefault();
+      press(k);
+    }
+  });
+  pick(first);
+}
+
 A.ambtake = async el => {
   const v = visit(S.ui.visit),
     k = el.dataset.k,
-    x = (v.amb || {})[k] || { at: now(), vals: {} };
+    fresh = !(v.amb || {})[k],
+    x = (v.amb || {})[k] || ambDefault(v);
   const t = new Date(x.at);
-  const r = await ask(
+  // tap a box, then use the keypad, like the hole screens: no phone keyboard and no scrolling.
+  // The values travel in hidden boxes (data-m) that ask() reads when Save is pressed.
+  const boxes = gases()
+    .map(g => ({ m: 'g_' + g.k, n: g.n, u: g.u, val: (x.vals || {})[g.k] ?? '' }))
+    .concat([
+      { m: 'g_pid', n: 'PID', u: 'ppm', val: (x.vals || {}).pid ?? '' },
+      { m: 'atm', n: 'Pressure', u: 'mb', val: x.atm ?? '' },
+    ]);
+  const key = (k, l, c) => `<button type="button" class="${c || ''}" data-ak="${k}">${l}</button>`;
+  const p = ask(
     (k === 'start' ? 'Start' : 'Finish') + ' ambient reading',
-    `<p class="hint">Outside air, away from vehicles and boreholes. Record what the meter shows.</p>
-    <div class="grid" style="margin-top:8px">${gases()
+    `<p class="hint" style="margin-top:0">Outside air, away from vehicles and boreholes. Record what the meter shows.</p>${fresh ? '<p class="flag amb" style="margin:6px 0 0">Filled in with normal clean air' + (has(x.atm) ? ' and the latest pressure on this round' : '') + '. Tap any box that differs on the meter and type it.</p>' : ''}
+    <div class="ambg">${boxes
       .map(
-        g =>
-          `<label class="f">${esc(g.n)} <small>${esc(g.u)}</small><input data-m="g_${g.k}" class="n" inputmode="decimal" value="${esc((x.vals || {})[g.k] ?? '')}"></label>`,
+        b =>
+          `<button type="button" class="tile amt" data-am="${b.m}"><span class="tl">${esc(b.n)} <small>${esc(b.u)}</small></span><span class="tv">${has(b.val) ? esc(b.val) : '<i>–</i>'}</span><input type="hidden" data-m="${b.m}" value="${esc(b.val)}"></button>`,
       )
       .join(
         '',
-      )}<label class="f">PID <small>ppm</small><input data-m="g_pid" class="n" inputmode="decimal" value="${esc((x.vals || {}).pid ?? '')}"></label><label class="f">Atmospheric pressure <small>mb</small><input data-m="atm" class="n" inputmode="decimal" value="${esc(x.atm ?? '')}"></label>
-    <label class="f">Time<input data-m="time" type="time" value="${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}"></label></div>`,
+      )}<label class="tile amt amtime"><span class="tl">Time</span><input data-m="time" type="time" value="${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}"></label></div>
+    <div class="kp ambkp">${key(7, 7)}${key(8, 8)}${key(9, 9)}${key('bs', '⌫', 'fn')}${key(4, 4)}${key(5, 5)}${key(6, 6)}${key('clr', 'Clear', 'fn sm')}${key(1, 1)}${key(2, 2)}${key(3, 3)}${key('next', 'Next', 'fn sm')}${key('.', '.')}${key(0, 0)}${key('done', 'Done', 'go')}</div>`,
     [
       { l: 'Cancel' },
       ...((v.amb || {})[k] ? [{ l: 'Remove', v: 'del', c: 'warn' }] : []),
       { l: 'Save', v: 1, c: 'pri' },
     ],
+    { noFocus: true },
   );
+  ambPad(has(x.atm) ? null : 'atm');
+  const r = await p;
   if (!r) return;
   v.amb = v.amb || {};
   if (r.v === 'del') delete v.amb[k];

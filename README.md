@@ -34,6 +34,7 @@ VERSION                      the version number, e.g. 1.1
 src/                         the apps' source, split into small labelled files
   page.html                  page skeleton
   styles.css                 how it looks
+  theme.css                  the BSL glass look (colours, surfaces, fonts), loaded after styles.css
   core/                      shared by all four apps
     config.js                which app, defaults, and a key to the short names used in the code
     storage.js               saving on the phone, warnings, old-app data
@@ -60,6 +61,8 @@ src/                         the apps' source, split into small labelled files
     set.js pptx.js settings.js export-page.js
   shared/                    used by some apps: files.js (zip, saving files), xlsx.js (Excel writer)
 guide/                       the Guides & help pages (plain HTML: edit freely)
+learn/                       BSL Learn: game-style lessons on the technical protocols. Unlisted (direct link only),
+                             see docs/how-to-add-a-lesson.md
 assets/bsl-logo.png          company logo, used only inside exported files (never shown in the apps)
 templates/CMR21.xlsx         the company's CMR 21 form, as supplied
 tools/cmr21_template.py      prepares the form for the Excel export (read its notes)

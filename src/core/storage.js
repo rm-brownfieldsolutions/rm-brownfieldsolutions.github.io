@@ -176,10 +176,16 @@ function migrateOld() {
 }
 
 // ---- writing
+const typing = () => {
+  const a = document.activeElement;
+  return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !a.readOnly && a.type !== 'checkbox'));
+};
 function save(dirty) {
   if (dirty) markDirty(dirty);
   clearTimeout(saveT);
-  saveT = setTimeout(saveNow, 250);
+  // while someone is typing, wait for a pause before writing: writing to storage on every few keys made
+  // typing lag on iPhones. Leaving the app or closing it still saves straight away (pagehide below).
+  saveT = setTimeout(saveNow, typing() ? 900 : 250);
 }
 const isRecent = v => (v.updated || 0) > now() - RECENT_DAYS * 864e5 || v.id === S.ui.visit;
 // full = also look at old rounds and remove deleted ones (on close, and after tidying up)

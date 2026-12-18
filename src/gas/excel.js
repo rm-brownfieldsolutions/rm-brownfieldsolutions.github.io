@@ -112,7 +112,7 @@ function holeCells(v, s, b, r) {
   set('D13', xv(b.rzTop));
   set('F13', xv(b.rzBase));
   const ld = lastDip(v, b.id);
-  set('J13', ld ? (ld.dry ? { s: 'Dry' } : xv(ld.gw)) : null);
+  set('J13', ld ? (ld.dry ? { s: 'NGW' } : xv(ld.gw)) : null);
   set('A17', { s: b.name });
   // readings table
   const byT = new Map(),
@@ -169,7 +169,7 @@ function holeCells(v, s, b, r) {
     });
   }
   if (r && !r.notMon) {
-    set('J16', r.dips.gwDry ? { s: 'Dry' } : xv(r.dips.gw));
+    set('J16', r.dips.gwDry ? { s: 'NGW' } : xv(r.dips.gw));
     set('J19', xv(r.dips.base));
     if (pidUsed(v, r)) {
       set('J23', xv(r.pid.max));

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Unlisted: reached by direct link only. Nothing on the homepage or guides links here, and search engines are asked not to list it. -->
+<meta name="robots" content="noindex,nofollow">
+<title>BSL Learn – practise the protocols</title>
+<meta name="theme-color" content="#25424e">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="learn.css">
+</head>
+<body>
+<div id="app" aria-live="polite"><p class="loading">Loading…</p></div>
+<noscript><p class="loading">This page needs JavaScript switched on.</p></noscript>
+<!-- one file per technical protocol; add a new <script> line for each new course -->
+<script src="courses/tp01-gas.js"></script>
+<script src="courses/tp02-plate-bearing.js"></script>
+<script src="courses/tp03-rpe-fit.js"></script>
+<script src="courses/tp04-soakaway.js"></script>
+<script src="courses/tp05-air-lance.js"></script>
+<script src="courses/tp06-gps.js"></script>
+<script src="courses/tp07-groundwater.js"></script>
+<script src="courses/tp08-hand-shear-vane.js"></script>
+<script src="courses/tp09-pocket-penetrometer.js"></script>
+<script src="courses/tp10-lwd.js"></script>
+<script src="courses/tp11-pid.js"></script>
+<script src="courses/tp12-soil-sampling.js"></script>
+<script src="courses/tp13-uxo.js"></script>
+<script src="learn-items.js"></script>
+<script src="learn-drills.js"></script>
+<script src="learn-fx.js"></script>
+<script src="learn.js"></script>
+<script src="learn-play.js"></script>
+<script>
+// works with no signal once visited (only when served from the website)
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

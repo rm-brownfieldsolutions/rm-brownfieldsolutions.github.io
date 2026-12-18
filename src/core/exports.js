@@ -72,10 +72,10 @@ function exDipsSheet(v) {
   for (const b of holesOf(s)) {
     const r = v.holes[b.id];
     if (!r || !r.saved) continue;
-    const gw = r.dry ? 'Dry' : outv(r.gw),
+    const gw = r.dry ? 'NGW' : outv(r.gw),
       aod = num(b.aod),
       g = num(r.gw);
-    const gwAodV = r.dry ? 'Dry' : !isNaN(aod) && !isNaN(g) ? +(aod - g).toFixed(3) : '';
+    const gwAodV = r.dry ? 'NGW' : !isNaN(aod) && !isNaN(g) ? +(aod - g).toFixed(3) : '';
     rows.push([
       rows.length ? '' : dmy,
       hhmm(r.at),
@@ -136,7 +136,7 @@ function exDips() {
         v.operator || '',
         dt ? 'Dips' : 'Gas',
         b.name,
-        d ? (d.dry ? 'Dry' : outv(d.gw)) : '',
+        d ? (d.dry ? 'NGW' : outv(d.gw)) : '',
         d ? outv(d.base) : '',
         st,
         r ? hhmm(dt ? r.at : r.start) : '',

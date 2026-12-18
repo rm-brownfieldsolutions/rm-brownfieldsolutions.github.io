@@ -31,7 +31,7 @@ makes it load instantly, work with no signal, and still open if someone saves it
 
 - everything in `src/core/` (shared by all four apps);
 - the files listed for it, e.g. Soakaway Testing adds `shared/files`, `shared/xlsx` and the `soak/` files;
-- `src/page.html` (the page skeleton) and `src/styles.css`.
+- `src/page.html` (the page skeleton), `src/styles.css` (layout and sizes) and `src/theme.css` (the BSL glass look).
 
 The build also writes a few constants at the top of each app: `MODE` (gas, dips, soak or photo), `APP_VERSION`
 (from the `VERSION` file), `APP_SUMMARY` (that version's "In short" line from `CHANGELOG.md`), `HELP_URL` and

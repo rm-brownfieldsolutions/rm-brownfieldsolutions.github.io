@@ -93,7 +93,14 @@ LAYOUT = """() => {
 }"""
 
 
+def settle(page):
+    """Wait for screen slides and pop-up animations to finish (the glow that loops forever is left alone)."""
+    page.evaluate("""() => Promise.all(document.getAnimations()
+        .filter(a => a.effect && a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))""")
+
+
 def fits(page, where, problems):
+    settle(page)
     for p in page.evaluate(LAYOUT):
         problems.append(f'{where}: {p}')
 
@@ -214,7 +221,7 @@ def photo_set(page, look=lambda name: None, keyboard=False):
 
 
 GW_CSV = [['14/12/2026', 'hh:mm', 'WS01', '52.3', '1', '4', '2.35', '49.95', '3.9', 'Cap missing, replaced'],
-          ['', 'hh:mm', 'WS02', '', '', '', 'Dry', 'Dry', '5', '']]
+          ['', 'hh:mm', 'WS02', '', '', '', 'NGW', 'NGW', '5', '']]
 
 
 def gw_csv_rows(data):
@@ -277,13 +284,24 @@ def check_gas_ambient(browser):
     add_site(page, 'Amb Site', 'BH', '01', 3)
     page.click('.top .brand'); page.click('button:has-text("Start gas round")'); page.click('.dlg .btn.pri')
     page.click('[data-a=ambtake][data-k=start]')
-    page.fill('.dlg [data-m=g_ch4]', '0'); page.fill('.dlg [data-m=g_co2]', '0.1'); page.fill('.dlg [data-m=g_o2]', '20.9')
-    page.fill('.dlg [data-m=atm]', '1012'); page.fill('.dlg [data-m=time]', '08:05'); page.click('.dlg .btn.pri')
+    # a new reading opens filled in with clean air, without popping the keyboard up; values go in by keypad
+    assert page.input_value('.dlg [data-m=g_o2]') == '20.9' and page.input_value('.dlg [data-m=g_co2]') == '0', 'clean-air prefill'
+    assert 'Filled in with normal clean air' in page.inner_text('.dlg')
+    assert page.evaluate("() => !document.activeElement.closest('.dlg')"), 'no keyboard on open'
+    assert page.locator('.dlg [data-am=atm].on').count() == 1, 'pressure (blank) is chosen first'
+    for ch in '1012': page.click(f'.dlg [data-ak="{ch}"]')
+    page.click('.dlg [data-am=g_co2]')
+    for ch in '0.1': page.click(f'.dlg [data-ak="{ch}"]')
+    assert page.inner_text('.dlg [data-am=g_co2] .tv') == '0.1'
+    page.fill('.dlg [data-m=time]', '08:05'); page.click('.dlg .btn.pri')
     amb = page.evaluate('() => __gas.S.visits[0].amb.start')
-    assert amb['vals'] == {'ch4': '0', 'co2': '0.1', 'o2': '20.9'} and amb['atm'] == '1012', amb
+    assert amb['vals'] == {'ch4': '0', 'ch4lel': '0', 'co2': '0.1', 'o2': '20.9', 'co': '0', 'h2s': '0', 'pid': '0'} and amb['atm'] == '1012', amb
     assert 'outside normal' not in page.inner_text('main')
     page.click('[data-a=ambtake][data-k=end]')
-    page.fill('.dlg [data-m=g_o2]', '19.5'); page.click('.dlg .btn.pri')
+    assert page.input_value('.dlg [data-m=atm]') == '1012', 'finish takes the latest pressure on the round'
+    page.click('.dlg [data-am=g_o2]')
+    for ch in '19.5': page.click(f'.dlg [data-ak="{ch}"]')
+    page.click('.dlg .btn.pri')
     assert page.locator('.tag:has-text("outside normal")').count() == 1, 'low O2 should be tagged'
     # every hole done (here: not monitored) and no finish reading: the round screen reminds
     page.evaluate("""() => { const v = __gas.S.visits[0]; delete v.amb.end;
@@ -767,8 +785,293 @@ def check_random_taps(browser):
             page.context.close()
 
 
+def learn_settle(page):
+    """Wait for any screen slide (View Transition) to finish, so the screen on show is the real one."""
+    page.wait_for_function("() => !document.documentElement.classList.contains('vt')")
+
+
+def learn_answer(page, right=True):
+    """Answer the question on screen in BSL Learn by tapping, the way a person would (right or deliberately wrong)."""
+    learn_settle(page)
+    q = page.evaluate("""() => { const L = __learn.L, q = L.queue[L.i].q, a = L.ans;
+        return { type: q.type, answer: q.answer, n: (q.steps || q.pairs || q.options || q.lines || (q.table && q.table.rows) || []).length,
+                 ok: q.options && q.options.map(o => !!o.ok), bad: q.lines && q.lines.map(l => !!l.bad) }; }""")
+    t = q['type']
+    if t == 'teach':
+        page.click('footer.act [data-a=next]'); learn_settle(page); return
+    if t == 'choice':
+        want = q['answer'] if right else (q['answer'] + 1) % q['n']
+        page.click(f'.opt[data-v="{want}"]')
+    elif t == 'step':
+        want = q['ok'].index(True) if right else q['ok'].index(False)
+        page.click(f'.opt[data-v="{want}"]')
+    elif t == 'tf':
+        page.click(f'.opt[data-v="{str(q["answer"] == right).lower()}"]')
+    elif t == 'number':
+        page.fill('[data-in=val]', str(q['answer'] if right else q['answer'] + 99))
+    elif t == 'row':
+        want = q['answer'][0] if isinstance(q['answer'], list) else q['answer']
+        page.click(f'.sheet tr[data-v="{want if right else (want + 1) % q["n"]}"]')
+    elif t == 'spot':
+        for i, bad in enumerate(q['bad']):
+            if bad == right or (not right and i == 0 and not bad):
+                page.click(f'.line[data-v="{i}"]')
+        if not right and all(q['bad']):
+            pass
+    elif t == 'order':
+        order = list(range(q['n'])) if right else list(range(q['n']))[::-1]
+        for i in order:  # the pool shrinks as tiles move up, so always tap by step number
+            k = page.evaluate(f"() => __learn.L.ans.pool.findIndex(o => o.i === {i})")
+            page.click(f'.pool .tile[data-k="{k}"]')
+    elif t == 'match':
+        if not right:
+            page.click('.match [data-side=left][data-v="0"]'); page.click('.match [data-side=right][data-v="1"]')
+        for i in range(q['n']):
+            page.click(f'.match [data-side=left][data-v="{i}"]'); page.click(f'.match [data-side=right][data-v="{i}"]')
+    if t != 'match':
+        page.click('footer.act [data-a=check]')
+    page.wait_for_selector('footer.act.good' if right else 'footer.act.bad')
+    page.click('footer.act [data-a=next], footer.act [data-a=retry]')
+    learn_settle(page)
+
+
+def open_learn(browser, w=412, h=915, mobile=True, scheme='light'):
+    ctx = browser.new_context(viewport={'width': w, 'height': h}, is_mobile=mobile, has_touch=mobile, color_scheme=scheme)
+    page = ctx.new_page(); page.errors = []
+    page.on('pageerror', lambda e: page.errors.append(str(e)))
+    page.goto((ROOT / 'site' / 'learn' / 'index.html').as_uri())
+    page.wait_for_selector('.course')
+    tap = page.click  # every tap waits for the screen slide it starts to finish, as a person's eye would
+
+    def click(*a, **k):
+        tap(*a, **k); learn_settle(page)
+    page.click = click
+    return page
+
+
+LEARN_DATA = """() => { const out = [], ids = new Set(), T = ['teach', 'choice', 'tf', 'order', 'number', 'match', 'row', 'spot', 'step'];
+    const item = (q, where) => {
+      if (!T.includes(q.type)) out.push(where + ' unknown type ' + q.type);
+      if (q.type !== 'teach' && !q.q) out.push(where + ' has no question');
+      if (q.table && !(q.table.cols && q.table.rows.every(r => r.length === q.table.cols.length))) out.push(where + ' table rows and columns differ');
+      if (q.type === 'choice' && !(q.options.length >= 2 && q.answer >= 0 && q.answer < q.options.length)) out.push(where + ' answer out of range');
+      if (q.type === 'tf' && typeof q.answer !== 'boolean') out.push(where + ' answer must be true or false');
+      if (q.type === 'order' && !(q.steps.length >= 3)) out.push(where + ' needs 3+ steps');
+      if (q.type === 'match' && !(q.pairs.length >= 3 && q.pairs.every(p => p.length === 2))) out.push(where + ' needs 3+ pairs');
+      if (q.type === 'number' && !(typeof q.answer === 'number' && isFinite(q.answer))) out.push(where + ' answer must be a number');
+      if (q.type === 'row' && !(q.table && [].concat(q.answer).every(i => i >= 0 && i < q.table.rows.length))) out.push(where + ' row answer out of range');
+      if (q.type === 'spot' && !(q.lines.length >= 3 && q.lines.some(l => l.bad) && q.lines.filter(l => l.bad).every(l => l.why))) out.push(where + ' needs 3+ lines, a wrong one, and a why for each wrong one');
+      if (q.type === 'step' && !(q.options.length >= 2 && q.options.filter(o => o.ok).length === 1 && q.options.every(o => o.why))) out.push(where + ' needs one right option and a why on every option');
+    };
+    for (const c of __learn.COURSES) for (const u of c.units) for (const l of u.lessons) {
+      if (ids.has(l.id)) out.push('duplicate lesson id ' + l.id); ids.add(l.id);
+      if (!l.items.some(q => q.type !== 'teach')) out.push(l.id + ' has no questions');
+      for (const q of l.items) item(q, q.id || l.id);
+    }
+    return out; }"""
+
+
+def check_learn(browser):
+    """BSL Learn (protocol lessons): unlisted, every lesson's data is sound, and every lesson can be played through.
+    A wrong answer comes back at the end of the lesson (or straight away in a scenario) and is saved for 'Practise
+    your mistakes'."""
+    for f in [ROOT / 'site' / 'index.html', *sorted((ROOT / 'site' / 'guide').glob('*.html'))]:
+        assert 'learn/' not in f.read_text(encoding='utf-8'), f'{f.name} links to the unlisted Learn page'
+    assert 'noindex' in (ROOT / 'site' / 'learn' / 'index.html').read_text(encoding='utf-8')
+    page = open_learn(browser)
+    bad = page.evaluate(LEARN_DATA)
+    assert not bad, bad
+    # first lesson: one deliberate mistake, which comes back at the end and is remembered
+    page.click('.course >> nth=0'); page.click('.node.next')
+    page.wait_for_selector('main.play')
+    first = True
+    while page.query_selector('main.play'):
+        typ = page.evaluate('() => __learn.L.queue[__learn.L.i].q.type')
+        learn_answer(page, right=not (first and typ != 'teach'))
+        if typ != 'teach':
+            first = False
+    page.wait_for_selector('main.end')
+    st = page.evaluate('() => ({ done: Object.keys(__learn.P.done), missed: Object.keys(__learn.P.missed).length, xp: __learn.P.xp })')
+    assert len(st['done']) == 1 and st['missed'] == 1 and st['xp'] > 0, st
+    page.click('main.end .btn.go'); page.click('.top [data-a=home]')
+    page.click('[data-a=review]'); page.wait_for_selector('main.play')
+    assert page.evaluate('() => __learn.L.queue.length') == 3, 'review: 1 mistake + 2 fresh drill questions'
+    while page.query_selector('main.play'):
+        learn_answer(page)
+    page.wait_for_selector('main.end')
+    m = page.evaluate('() => Object.values(__learn.P.missed)')  # right in review: comes back in 3 days, not today
+    assert len(m) == 1 and m[0]['b'] == 1 and m[0]['due'] > page.evaluate('() => new Date().toISOString().slice(0, 10)'), m
+    page.click('main.end .btn.go')
+    assert 'Practise early (1 coming back)' in page.inner_text('main'), 'review not shown as coming back later'
+    # a scenario step answered wrong is tried again on the spot, then the story carries on
+    page.evaluate("() => __learn.A.start({ dataset: { l: 'tp01-hard' } })")
+    learn_answer(page, right=False)
+    assert page.evaluate('() => __learn.L.i') == 0 and page.evaluate('() => __learn.L.queue.length') == 4, 'scenario step not retried in place'
+    while page.query_selector('main.play'):
+        learn_answer(page)
+    page.wait_for_selector('main.end'); page.click('main.end .btn.go')
+    # every lesson in every course, answered right first time: each must finish (no slides, to keep it quick)
+    page.emulate_media(reduced_motion='reduce')
+    n = page.evaluate('() => __learn.COURSES.flatMap(c => c.units.flatMap(u => u.lessons)).length')
+    for c in range(len(page.evaluate('() => __learn.COURSES.map(c => c.id)'))):
+        page.click('.top [data-a=home]') if page.query_selector('.top [data-a=home]') else None
+        page.click(f'.course >> nth={c}')
+        while page.query_selector('.node.next'):
+            page.click('.node.next'); page.wait_for_selector('main.play')
+            while page.query_selector('main.play'):
+                learn_answer(page)
+            page.wait_for_selector('main.end'); page.click('main.end .btn.go'); page.wait_for_selector('main.path')
+    done = page.evaluate('() => Object.keys(__learn.P.done).length')
+    assert done == n, f'{done} of {n} lessons finished'
+    page.reload(); page.wait_for_selector('.course')
+    assert page.evaluate('() => Object.keys(__learn.P.done).length') == n, 'progress not kept after reload'
+    no_errors(page)
+    page.context.close()
+
+
+def check_learn_drills(browser):
+    """The practice drills make new questions every time: thousands of them must all be sound, and the right answer
+    must really be right (worked out again here from the numbers on screen). Then a round is played by tapping,
+    on a small phone with big text and in dark mode."""
+    page = open_learn(browser, scheme='dark')
+    bad = page.evaluate("""() => { const out = [];
+      for (const d of __learn.DRILLS) for (let n = 0; n < 400; n++) {
+        const q = d.make(), where = d.id + ' #' + n;
+        if (q.type === 'number' && !(isFinite(q.answer) && q.answer >= 0)) out.push(where + ' bad number ' + q.answer);
+        if (q.type === 'choice' && !(q.answer >= 0 && q.answer < q.options.length)) out.push(where + ' bad choice');
+        if (q.type === 'spot' && !q.lines.some(l => l.bad)) out.push(where + ' spot with nothing wrong');
+        if (d.id === 'steady') { // the answer row must be the 3rd of 3 identical readings, with no earlier 3 in a row
+          const r = q.table.rows.map(x => x.slice(1).join()), a = q.answer;
+          if (!(r[a] === r[a - 1] && r[a] === r[a - 2])) out.push(where + ' answer row is not steady');
+          for (let i = 2; i < a; i++) if (r[i] === r[i - 1] && r[i] === r[i - 2]) out.push(where + ' steady earlier than the answer');
+        }
+        if (d.id === 'peak' && q.type === 'number') { // recompute from the table
+          const col = q.q.includes('CO₂') ? 2 : q.q.includes('O₂') ? 3 : 1, v = q.table.rows.map(x => +x[col]);
+          const want = q.q.includes('steady') ? v[v.length - 1] : col === 3 ? Math.min(...v) : Math.max(...v);
+          if (Math.abs(want - q.answer) > 0.001) out.push(where + ' peak/steady wrong: ' + q.q + ' ' + q.answer + ' vs ' + want);
+        }
+        if (d.id === 'vane') {
+          const mm = +q.q.match(/\\*\\*(\\d+) mm/)[1], f = { 16: 20, 19: 10, 25: 5 }[mm], r = q.q.match(/readings \\*\\*([^*]+)\\*\\*/)[1].split(', ').map(Number);
+          if (Math.abs(r.reduce((a, b) => a + b) / 3 * f - q.answer) > 0.15) out.push(where + ' vane average wrong');
+        }
+        if (d.id === 'pp' && q.type === 'choice') {
+          const k = +q.q.match(/(\\d+) kPa/)[1], lim = [10, 20, 40, 75, 150, 300];
+          if (lim.findIndex(l => k < l) !== q.answer) out.push(where + ' strength term wrong');
+        }
+        if (d.id === 'purge' && q.unit === 'litres') {
+          const m = q.q.match(/(\\d+) mm well to \\*\\*([\\d.]+) m bgl\\*\\*, water at \\*\\*([\\d.]+)/), l = { 25: 0.5, 35: 1, 50: 2, 75: 4, 100: 8 }[m[1]];
+          if (Math.abs((m[2] - m[3]) * l * 3 - q.answer) > 0.1) out.push(where + ' purge sum wrong');
+        }
+      }
+      return out.slice(0, 10); }""")
+    assert not bad, bad
+    page.context.close()
+    # play a mixed round by tapping, on a small phone with the text much bigger than normal
+    page = open_learn(browser, w=320, h=600)
+    page.add_style_tag(content='body { font-size: 23px !important; }')
+    page.click('[data-a=drill][data-d=mix]'); page.wait_for_selector('main.play')
+    while page.query_selector('main.play'):
+        wide = page.evaluate('() => document.documentElement.scrollWidth')
+        assert wide <= 320, f'question wider than the phone: {wide}px'
+        learn_answer(page)
+    page.wait_for_selector('main.end')
+    assert page.evaluate('() => __learn.P.drills.mix') == 8, 'drill best score not saved'
+    wide = page.evaluate('() => document.documentElement.scrollWidth')
+    assert wide <= 320, f'page wider than the phone: {wide}px'
+    no_errors(page)
+    page.context.close()
+
+
+def check_learn_play(browser):
+    """The two games. Quick-fire: answer by keys, buttons and by dragging the card; the clock ends it and the best
+    score is kept. Live gas meter: hundreds of simulated runs must be sound (steady really is the 3rd identical
+    reading, water only shows when it should, never-settles runs reach 10:00), then five runs are played by tapping
+    the right call at the right moment, on a small phone with big text and reduced motion."""
+    page = open_learn(browser, scheme='dark')
+    page.click('[data-a=quick]'); page.wait_for_selector('.qcard')
+    for i in range(6):
+        a = page.evaluate('() => __learn.play.Q.card.answer')
+        say = a if i != 1 else not a
+        if i < 3: page.keyboard.press('ArrowRight' if say else 'ArrowLeft')
+        else: page.click('[data-a=qyes]' if say else '[data-a=qno]')
+        page.wait_for_function(f'() => __learn.play.Q.k > {i + 1}')
+    q = page.evaluate('() => ({ r: __learn.play.Q.right, w: __learn.play.Q.wrong, s: __learn.play.Q.score })')
+    assert q['r'] == 5 and q['w'] == 1, q
+    assert q['s'] == 10 + 10 + 10 + 10 + 20, f'combo scoring off: {q}'  # the 3rd in a row makes it x2
+    a = page.evaluate('() => __learn.play.Q.card.answer')
+    box = page.locator('.qcard').bounding_box(); x, y = box['x'] + box['width'] / 2, box['y'] + 40
+    page.mouse.move(x, y); page.mouse.down(); page.mouse.move(x + (150 if a else -150), y, steps=6); page.mouse.up()
+    page.wait_for_function('() => __learn.play.Q.k > 7')
+    assert page.evaluate('() => __learn.play.Q.right') == 6, 'dragging the card did not answer it'
+    page.evaluate('() => { __learn.play.Q.end = Date.now(); }')
+    page.wait_for_selector('main.end')
+    assert page.evaluate('() => __learn.P.quick') == 80
+    assert 'Worth another look' in page.inner_text('main.end')
+    no_errors(page)
+    page.context.close()
+
+    page = open_learn(browser, w=320, h=600)
+    page.emulate_media(reduced_motion='reduce')
+    page.add_style_tag(content='body { font-size: 23px !important; }')
+    page.click('[data-a=live]'); page.wait_for_selector('.lcd')
+    bad = page.evaluate("""() => { const out = [], P = __learn.play, L = P.LIVE; clearInterval(L.timer);
+      const seen = new Set(), M = P.M;
+      for (let n = 0; n < 600; n++) {
+        A.lnext(); clearInterval(L.timer); const m = P.M; seen.add(m.kind);
+        const r = m.rows.map(x => [x.co2, x.o2, x.ch4].join());
+        if (m.kind === 'steady') {
+          if (!(r[m.key] === r[m.key - 1] && r[m.key] === r[m.key - 2])) out.push(n + ' steady key not 3 identical');
+          for (let i = 2; i < m.key; i++) if (r[i] === r[i - 1] && r[i] === r[i - 2]) out.push(n + ' steady before key');
+        }
+        if (m.kind === 'water' && !m.rows[m.key].water) out.push(n + ' water key has no water');
+        if (m.kind !== 'water' && m.rows.some(x => x.water)) out.push(n + ' water where it should not be');
+        if (m.kind === 'never') { if (m.rows[m.key].t !== '10:00') out.push(n + ' never key not 10:00');
+          for (let i = 2; i < m.rows.length; i++) if (r[i] === r[i - 1] && r[i] === r[i - 2]) out.push(n + ' never-settles run settled'); }
+        if (m.rows.some(x => [x.co2, x.o2, x.ch4].some(v => !(v >= 0 && v <= 100)))) out.push(n + ' reading out of range');
+      }
+      if (seen.size !== 3) out.push('not every kind of run came up: ' + [...seen]);
+      return out.slice(0, 10); }""")
+    assert not bad, bad
+    page.click('[data-a=home]'); page.wait_for_selector('.course')
+    page.click('[data-a=live]'); page.wait_for_selector('.lcd')
+    for run in range(5):
+        page.evaluate('() => clearInterval(__learn.play.LIVE.timer)')
+        m = page.evaluate('() => ({ kind: __learn.play.M.kind, key: __learn.play.M.key })')
+        if run == 0 and m['kind'] == 'steady' and m['key'] > 2:  # pressing too early is marked wrong
+            page.click('[data-a=lsteady]'); assert page.evaluate('() => __learn.play.M.done.ok') is False
+            page.evaluate('() => { const M = __learn.play.M; M.done = null; M.log.pop(); }'); page.evaluate('() => __learn.render()')
+        for _ in range(m['key']):
+            page.click('[data-a=ltick]')
+        page.click({'steady': '[data-a=lsteady]', 'water': '[data-a=lstop]', 'never': '[data-a=lpm]'}[m['kind']])
+        assert page.evaluate('() => __learn.play.M.done.ok'), f'right call marked wrong: {m}'
+        if run < 4: page.click('[data-a=lnext]')
+    assert page.evaluate('() => __learn.P.live') == 5
+
+    # Site day: a whole visit with the same numbers carried through, played by tapping
+    bad = page.evaluate("""() => { const out = [];
+      for (let n = 0; n < 300; n++) { const it = siteDay(), num = it.filter(q => q.type === 'number');
+        const flow = num[0], peak = num[1], gsv = num[2];
+        if (Math.abs(peak.answer * flow.answer / 100 - gsv.answer) > 0.0015) out.push(n + ' GSV does not follow from the flow and peak');
+        if (!(flow.answer > 0)) out.push(n + ' no steady flow');
+        it.filter(q => q.type === 'step').forEach(q => { if (q.options.filter(o => o.ok).length !== 1) out.push(n + ' step without one right answer'); });
+      }
+      return out.slice(0, 10); }""")
+    assert not bad, bad
+    page.click('[data-a=home]')
+    page.click('[data-a=drill][data-d=siteday]'); page.wait_for_selector('main.play')
+    total = page.evaluate('() => __learn.L.total')
+    while page.query_selector('main.play'):
+        learn_answer(page)
+    page.wait_for_selector('main.end')
+    assert page.evaluate('() => __learn.P.drills.siteday') == total, 'site day best not saved'
+    wide = page.evaluate('() => document.documentElement.scrollWidth')
+    assert wide <= 320, f'page wider than the phone: {wide}px'
+    no_errors(page)
+    page.context.close()
+
+
 CHECKS = [check_build, check_gas_round, check_gas_ambient, check_gw_round, check_soak_test, check_soak_readings, check_soak_schedule, check_photo_set, check_photo_grouping, check_photo_clear_exported, check_feedback, check_screen_sizes, check_pc_keyboard, check_storage_safety,
-          check_years_of_data, check_clear_old_rounds, check_backups, check_old_app_data, check_random_taps]
+          check_years_of_data, check_clear_old_rounds, check_backups, check_old_app_data, check_random_taps, check_learn, check_learn_drills, check_learn_play]
 
 
 def main():
