@@ -831,7 +831,11 @@ main.hm {
 }
 .btn.nv {
   min-height: 62px;
-  font-size: 19px;
+  /* shrinks a little on narrow phones, and wraps onto a second line if a phone's font is wide */
+  font-size: clamp(16px, 4.8vw, 19px);
+  white-space: normal;
+  line-height: 1.15;
+  padding: 4px 10px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
